@@ -1,0 +1,49 @@
+ENGINE := services/engine
+VENV := $(ENGINE)/.venv
+PY := $(VENV)/bin/python
+
+.PHONY: help up down logs install dev migrate test lint format
+
+help:
+	@echo "up       Start db + engine with Docker Compose"
+	@echo "down     Stop the stack"
+	@echo "logs     Follow engine logs"
+	@echo "install  Create local venv for the engine (no Docker)"
+	@echo "dev      Run the engine locally with reload"
+	@echo "migrate  Apply database migrations"
+	@echo "test     Run engine tests"
+	@echo "lint     Ruff lint + format check"
+	@echo "format   Apply Ruff formatting"
+
+up:
+	docker compose up --build -d
+
+down:
+	docker compose down
+
+logs:
+	docker compose logs -f engine
+
+install:
+	python3.12 -m venv $(VENV)
+	$(VENV)/bin/pip install --upgrade pip
+	$(VENV)/bin/pip install -e "$(ENGINE)[dev]"
+
+dev:
+	cd $(ENGINE) && .venv/bin/uvicorn app.main:app --reload --port 8000
+
+migrate:
+	@if docker compose ps --status running engine 2>/dev/null | grep -q engine; then \
+		docker compose exec engine alembic upgrade head; \
+	else \
+		cd $(ENGINE) && .venv/bin/alembic upgrade head; \
+	fi
+
+test:
+	cd $(ENGINE) && .venv/bin/pytest
+
+lint:
+	cd $(ENGINE) && .venv/bin/ruff check . && .venv/bin/ruff format --check .
+
+format:
+	cd $(ENGINE) && .venv/bin/ruff format . && .venv/bin/ruff check --fix .
