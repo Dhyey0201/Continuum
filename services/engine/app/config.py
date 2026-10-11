@@ -1,0 +1,47 @@
+from functools import lru_cache
+from pathlib import Path
+from typing import Annotated, Literal
+
+from pydantic import field_validator, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+# Repo-root .env when running locally; Docker Compose injects variables directly.
+REPO_ROOT_ENV = Path(__file__).resolve().parents[3] / ".env"
+PLACEHOLDER_SECRET = "REPLACE_WITH_GENERATED_SECRET"  # noqa: S105 — sentinel, not a secret
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=REPO_ROOT_ENV, extra="ignore")
+
+    app_env: Literal["development", "test", "production"] = "development"
+    demo_mode: bool = False
+    database_url: str = "postgresql+psycopg://continuum:local_only@localhost:5432/continuum"
+    demo_api_token: str = PLACEHOLDER_SECRET
+    api_allowed_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
+    aws_region: str = "us-west-2"
+    bedrock_model_id: str | None = None
+    bedrock_enabled: bool = False
+    log_level: str = "INFO"
+
+    @field_validator("api_allowed_origins", mode="before")
+    @classmethod
+    def _split_origins(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+    @model_validator(mode="after")
+    def _check_production_safety(self) -> "Settings":
+        if self.app_env == "production":
+            if self.demo_mode:
+                raise ValueError("DEMO_MODE must not be enabled when APP_ENV=production")
+            if self.demo_api_token == PLACEHOLDER_SECRET:
+                raise ValueError("DEMO_API_TOKEN must be set to a generated secret in production")
+        if self.bedrock_enabled and not self.bedrock_model_id:
+            raise ValueError("BEDROCK_MODEL_ID is required when BEDROCK_ENABLED=true")
+        return self
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
