@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dhyey0201/Continuum/packages/contracts/schemas/review.schema.json",
+  "$defs": {
+    "Certainty": {
+      "enum": [
+        "verified_change",
+        "possible_change",
+        "none"
+      ],
+      "title": "Certainty",
+      "type": "string"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "source_type": {
+          "$ref": "#/$defs/SourceType"
+        },
+        "source_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "e.g. calendar event id; null for conversation",
+          "title": "Source Ref"
+        },
+        "excerpt": {
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "claim_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextSpan"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trust_tier": {
+          "$ref": "#/$defs/TrustTier"
+        },
+        "event_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Event Id"
+        }
+      },
+      "required": [
+        "id",
+        "source_type",
+        "source_ref",
+        "excerpt",
+        "captured_at",
+        "claim_span",
+        "trust_tier",
+        "event_id"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "ImpactedNode": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/NodeKind"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "label"
+      ],
+      "title": "ImpactedNode",
+      "type": "object"
+    },
+    "NodeKind": {
+      "enum": [
+        "decision",
+        "assumption",
+        "commitment",
+        "evidence"
+      ],
+      "title": "NodeKind",
+      "type": "string"
+    },
+    "Severity": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "SourceType": {
+      "enum": [
+        "user_conversation",
+        "user_confirmation",
+        "mock_calendar"
+      ],
+      "title": "SourceType",
+      "type": "string"
+    },
+    "TextSpan": {
+      "additionalProperties": false,
+      "description": "Character offsets [start, end) into the source text.",
+      "properties": {
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "TextSpan",
+      "type": "object"
+    },
+    "TrustTier": {
+      "enum": [
+        "user_stated",
+        "user_confirmed",
+        "connected_source"
+      ],
+      "title": "TrustTier",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "decision_id": {
+      "format": "uuid",
+      "title": "Decision Id",
+      "type": "string"
+    },
+    "decision_title": {
+      "title": "Decision Title",
+      "type": "string"
+    },
+    "event_id": {
+      "format": "uuid",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "open",
+        "acknowledged",
+        "dismissed",
+        "resolved"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "severity": {
+      "$ref": "#/$defs/Severity"
+    },
+    "certainty": {
+      "$ref": "#/$defs/Certainty"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "original_evidence": {
+      "$ref": "#/$defs/Evidence"
+    },
+    "new_evidence": {
+      "$ref": "#/$defs/Evidence"
+    },
+    "impacted": {
+      "items": {
+        "$ref": "#/$defs/ImpactedNode"
+      },
+      "title": "Impacted",
+      "type": "array"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "decision_id",
+    "decision_title",
+    "event_id",
+    "state",
+    "severity",
+    "certainty",
+    "reason",
+    "original_evidence",
+    "new_evidence",
+    "impacted",
+    "created_at",
+    "updated_at"
+  ],
+  "title": "ReviewAlert",
+  "type": "object"
+}

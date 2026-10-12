@@ -2,7 +2,7 @@ ENGINE := services/engine
 VENV := $(ENGINE)/.venv
 PY := $(VENV)/bin/python
 
-.PHONY: help up down logs install dev migrate test lint format
+.PHONY: help up down logs install dev migrate test lint format contracts
 
 help:
 	@echo "up       Start db + engine with Docker Compose"
@@ -14,6 +14,7 @@ help:
 	@echo "test     Run engine tests"
 	@echo "lint     Ruff lint + format check"
 	@echo "format   Apply Ruff formatting"
+	@echo "contracts Regenerate packages/contracts from engine models"
 
 up:
 	docker compose up --build -d
@@ -47,3 +48,6 @@ lint:
 
 format:
 	cd $(ENGINE) && .venv/bin/ruff format . && .venv/bin/ruff check --fix .
+
+contracts:
+	$(PY) scripts/export_contracts.py

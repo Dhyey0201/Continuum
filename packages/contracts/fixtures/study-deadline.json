@@ -1,0 +1,530 @@
+{
+  "scenario": "study-deadline",
+  "title": "Maybe-rescheduled appointment",
+  "description": "An ambiguous calendar update says an appointment may move. Continuum raises a 'possible change' review without changing the assumption, and the user dismisses it with a reason.",
+  "timezone": "America/Phoenix",
+  "extraction_mode": "deterministic_demo",
+  "steps": [
+    {
+      "id": "extract",
+      "description": "Draft the essay decision.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/decisions/extract",
+        "schema": "ExtractRequest",
+        "body": {
+          "text": "I'll finish my essay draft by Wednesday night because my writing center appointment is Thursday at 2pm.",
+          "timezone": "America/Phoenix",
+          "source": "user_conversation"
+        }
+      },
+      "response": {
+        "status": 200,
+        "schema": "DecisionProposal",
+        "body": {
+          "proposal_id": "b0000000-0000-4000-8000-000000000002",
+          "schema_version": "1.0",
+          "input_text": "I'll finish my essay draft by Wednesday night because my writing center appointment is Thursday at 2pm.",
+          "timezone": "America/Phoenix",
+          "decision": {
+            "title": "Finish essay draft by Wednesday night",
+            "intention": "Have a draft ready for the writing center",
+            "effective_date": "2026-10-14",
+            "evidence_span": {
+              "start": 0,
+              "end": 45,
+              "text": "I'll finish my essay draft by Wednesday night"
+            }
+          },
+          "stated_reasons": [
+            {
+              "text": "Writing center appointment is Thursday at 2pm",
+              "evidence_span": {
+                "start": 46,
+                "end": 102,
+                "text": "because my writing center appointment is Thursday at 2pm"
+              }
+            }
+          ],
+          "assumptions": [
+            {
+              "ref": "a1",
+              "claim": "Writing center appointment is Thursday, October 15 at 2pm",
+              "valid_from": null,
+              "valid_until": null,
+              "importance": "high",
+              "evidence_span": {
+                "start": 54,
+                "end": 102,
+                "text": "my writing center appointment is Thursday at 2pm"
+              }
+            }
+          ],
+          "commitments": [
+            {
+              "ref": "c1",
+              "action": "Finish essay draft",
+              "due_at": "2026-10-15T06:59:00Z",
+              "evidence_span": {
+                "start": 0,
+                "end": 45,
+                "text": "I'll finish my essay draft by Wednesday night"
+              }
+            }
+          ],
+          "edges": [
+            {
+              "from_ref": "decision",
+              "relation": "DEPENDS_ON",
+              "to_ref": "a1",
+              "status": "stated",
+              "evidence_span": {
+                "start": 46,
+                "end": 102,
+                "text": "because my writing center appointment is Thursday at 2pm"
+              }
+            },
+            {
+              "from_ref": "c1",
+              "relation": "DEPENDS_ON",
+              "to_ref": "decision",
+              "status": "stated",
+              "evidence_span": {
+                "start": 0,
+                "end": 45,
+                "text": "I'll finish my essay draft by Wednesday night"
+              }
+            }
+          ],
+          "time_mentions": [
+            {
+              "text": "Wednesday night",
+              "resolved": "2026-10-14T23:59:00-07:00",
+              "evidence_span": {
+                "start": 30,
+                "end": 45,
+                "text": "Wednesday night"
+              }
+            },
+            {
+              "text": "Thursday at 2pm",
+              "resolved": "2026-10-15T14:00:00-07:00",
+              "evidence_span": {
+                "start": 87,
+                "end": 102,
+                "text": "Thursday at 2pm"
+              }
+            }
+          ],
+          "questions": [],
+          "warnings": [],
+          "confidence": "high",
+          "extraction": {
+            "mode": "deterministic_demo",
+            "model_id": null
+          }
+        }
+      }
+    },
+    {
+      "id": "confirm",
+      "description": "User saves the decision.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/decisions",
+        "schema": "ConfirmDecisionRequest",
+        "body": {
+          "proposal": {
+            "proposal_id": "b0000000-0000-4000-8000-000000000002",
+            "schema_version": "1.0",
+            "input_text": "I'll finish my essay draft by Wednesday night because my writing center appointment is Thursday at 2pm.",
+            "timezone": "America/Phoenix",
+            "decision": {
+              "title": "Finish essay draft by Wednesday night",
+              "intention": "Have a draft ready for the writing center",
+              "effective_date": "2026-10-14",
+              "evidence_span": {
+                "start": 0,
+                "end": 45,
+                "text": "I'll finish my essay draft by Wednesday night"
+              }
+            },
+            "stated_reasons": [
+              {
+                "text": "Writing center appointment is Thursday at 2pm",
+                "evidence_span": {
+                  "start": 46,
+                  "end": 102,
+                  "text": "because my writing center appointment is Thursday at 2pm"
+                }
+              }
+            ],
+            "assumptions": [
+              {
+                "ref": "a1",
+                "claim": "Writing center appointment is Thursday, October 15 at 2pm",
+                "valid_from": null,
+                "valid_until": null,
+                "importance": "high",
+                "evidence_span": {
+                  "start": 54,
+                  "end": 102,
+                  "text": "my writing center appointment is Thursday at 2pm"
+                }
+              }
+            ],
+            "commitments": [
+              {
+                "ref": "c1",
+                "action": "Finish essay draft",
+                "due_at": "2026-10-15T06:59:00Z",
+                "evidence_span": {
+                  "start": 0,
+                  "end": 45,
+                  "text": "I'll finish my essay draft by Wednesday night"
+                }
+              }
+            ],
+            "edges": [
+              {
+                "from_ref": "decision",
+                "relation": "DEPENDS_ON",
+                "to_ref": "a1",
+                "status": "stated",
+                "evidence_span": {
+                  "start": 46,
+                  "end": 102,
+                  "text": "because my writing center appointment is Thursday at 2pm"
+                }
+              },
+              {
+                "from_ref": "c1",
+                "relation": "DEPENDS_ON",
+                "to_ref": "decision",
+                "status": "stated",
+                "evidence_span": {
+                  "start": 0,
+                  "end": 45,
+                  "text": "I'll finish my essay draft by Wednesday night"
+                }
+              }
+            ],
+            "time_mentions": [
+              {
+                "text": "Wednesday night",
+                "resolved": "2026-10-14T23:59:00-07:00",
+                "evidence_span": {
+                  "start": 30,
+                  "end": 45,
+                  "text": "Wednesday night"
+                }
+              },
+              {
+                "text": "Thursday at 2pm",
+                "resolved": "2026-10-15T14:00:00-07:00",
+                "evidence_span": {
+                  "start": 87,
+                  "end": 102,
+                  "text": "Thursday at 2pm"
+                }
+              }
+            ],
+            "questions": [],
+            "warnings": [],
+            "confidence": "high",
+            "extraction": {
+              "mode": "deterministic_demo",
+              "model_id": null
+            }
+          },
+          "explicit_confirmation": true,
+          "idempotency_key": "study-deadline-confirm-0001"
+        }
+      },
+      "response": {
+        "status": 201,
+        "schema": "DecisionGraph",
+        "body": {
+          "decision": {
+            "id": "de000000-0000-4000-8000-000000000002",
+            "title": "Finish essay draft by Wednesday night",
+            "intention": "Have a draft ready for the writing center",
+            "status": "active",
+            "effective_date": "2026-10-14",
+            "current_version": 1,
+            "created_at": "2026-10-12T22:00:00Z",
+            "updated_at": "2026-10-12T22:00:00Z"
+          },
+          "assumptions": [
+            {
+              "id": "a5000000-0000-4000-8000-000000000002",
+              "decision_id": "de000000-0000-4000-8000-000000000002",
+              "claim": "Writing center appointment is Thursday, October 15 at 2pm",
+              "valid_from": null,
+              "valid_until": null,
+              "state": "active",
+              "importance": "high",
+              "evidence_ids": [
+                "e0000000-0000-4000-8000-000000000006"
+              ]
+            }
+          ],
+          "commitments": [
+            {
+              "id": "c0000000-0000-4000-8000-000000000003",
+              "decision_id": "de000000-0000-4000-8000-000000000002",
+              "action": "Finish essay draft",
+              "due_at": "2026-10-15T06:59:00Z",
+              "status": "pending",
+              "external_action": false
+            }
+          ],
+          "evidence": [
+            {
+              "id": "e0000000-0000-4000-8000-000000000005",
+              "source_type": "user_conversation",
+              "source_ref": null,
+              "excerpt": "I'll finish my essay draft by Wednesday night",
+              "captured_at": "2026-10-12T22:00:00Z",
+              "claim_span": {
+                "start": 0,
+                "end": 45
+              },
+              "trust_tier": "user_stated",
+              "event_id": null
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000006",
+              "source_type": "user_conversation",
+              "source_ref": null,
+              "excerpt": "because my writing center appointment is Thursday at 2pm",
+              "captured_at": "2026-10-12T22:00:00Z",
+              "claim_span": {
+                "start": 46,
+                "end": 102
+              },
+              "trust_tier": "user_stated",
+              "event_id": null
+            }
+          ],
+          "edges": [
+            {
+              "id": "ed000000-0000-4000-8000-000000000004",
+              "from_kind": "decision",
+              "from_id": "de000000-0000-4000-8000-000000000002",
+              "relation": "DEPENDS_ON",
+              "to_kind": "assumption",
+              "to_id": "a5000000-0000-4000-8000-000000000002",
+              "status": "stated",
+              "provenance_evidence_id": "e0000000-0000-4000-8000-000000000006"
+            },
+            {
+              "id": "ed000000-0000-4000-8000-000000000005",
+              "from_kind": "commitment",
+              "from_id": "c0000000-0000-4000-8000-000000000003",
+              "relation": "DEPENDS_ON",
+              "to_kind": "decision",
+              "to_id": "de000000-0000-4000-8000-000000000002",
+              "status": "stated",
+              "provenance_evidence_id": "e0000000-0000-4000-8000-000000000005"
+            }
+          ],
+          "open_alert_ids": []
+        }
+      }
+    },
+    {
+      "id": "change",
+      "description": "Mock calendar marks the appointment tentative (ambiguous).",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/events",
+        "schema": "EventRequest",
+        "body": {
+          "source": "mock_calendar",
+          "source_event_id": "cal-evt-writing-center-15",
+          "source_version": 2,
+          "event_time": "2026-10-13T15:30:00Z",
+          "excerpt": "Writing Center: your Thursday appointment may be rescheduled. We'll confirm by email.",
+          "facts": [
+            {
+              "field": "writing_center.appointment.status",
+              "subject": "Writing center appointment",
+              "old": "confirmed",
+              "new": "tentative"
+            }
+          ],
+          "idempotency_key": "study-deadline-event-0001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "schema": "EventResult",
+        "body": {
+          "event_id": "ee000000-0000-4000-8000-000000000002",
+          "deduplicated": false,
+          "impact": {
+            "candidate_assumption_ids": [
+              "a5000000-0000-4000-8000-000000000002"
+            ],
+            "review_decision_ids": [
+              "de000000-0000-4000-8000-000000000002"
+            ],
+            "review_commitment_ids": [
+              "c0000000-0000-4000-8000-000000000003"
+            ],
+            "alert_ids": [
+              "a1000000-0000-4000-8000-000000000002"
+            ],
+            "status": "possible_change",
+            "explanation": "Possible change — please confirm. Your calendar says the writing center appointment may be rescheduled. Your essay deadline was based on that appointment being Thursday at 2pm.",
+            "evidence_refs": [
+              "e0000000-0000-4000-8000-000000000006",
+              "e0000000-0000-4000-8000-000000000007"
+            ],
+            "certainty": "possible_change"
+          }
+        }
+      }
+    },
+    {
+      "id": "alerts",
+      "description": "A 'possible change' review; the assumption itself stays active.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts?state=open",
+        "schema": null,
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "schema": "AlertList",
+        "body": {
+          "items": [
+            {
+              "id": "a1000000-0000-4000-8000-000000000002",
+              "decision_id": "de000000-0000-4000-8000-000000000002",
+              "decision_title": "Finish essay draft by Wednesday night",
+              "event_id": "ee000000-0000-4000-8000-000000000002",
+              "state": "open",
+              "severity": "medium",
+              "certainty": "possible_change",
+              "reason": "Possible change — please confirm. Your calendar says the writing center appointment may be rescheduled. Your essay deadline was based on that appointment being Thursday at 2pm.",
+              "original_evidence": {
+                "id": "e0000000-0000-4000-8000-000000000006",
+                "source_type": "user_conversation",
+                "source_ref": null,
+                "excerpt": "because my writing center appointment is Thursday at 2pm",
+                "captured_at": "2026-10-12T22:00:00Z",
+                "claim_span": {
+                  "start": 46,
+                  "end": 102
+                },
+                "trust_tier": "user_stated",
+                "event_id": null
+              },
+              "new_evidence": {
+                "id": "e0000000-0000-4000-8000-000000000007",
+                "source_type": "mock_calendar",
+                "source_ref": "cal-evt-writing-center-15",
+                "excerpt": "Writing Center: your Thursday appointment may be rescheduled. We'll confirm by email.",
+                "captured_at": "2026-10-13T15:30:00Z",
+                "claim_span": null,
+                "trust_tier": "connected_source",
+                "event_id": "ee000000-0000-4000-8000-000000000002"
+              },
+              "impacted": [
+                {
+                  "kind": "assumption",
+                  "id": "a5000000-0000-4000-8000-000000000002",
+                  "label": "Writing center appointment is Thursday, October 15 at 2pm"
+                },
+                {
+                  "kind": "decision",
+                  "id": "de000000-0000-4000-8000-000000000002",
+                  "label": "Finish essay draft by Wednesday night"
+                },
+                {
+                  "kind": "commitment",
+                  "id": "c0000000-0000-4000-8000-000000000003",
+                  "label": "Finish essay draft"
+                }
+              ],
+              "created_at": "2026-10-13T15:30:00Z",
+              "updated_at": "2026-10-13T15:30:00Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dismiss",
+      "description": "User dismisses: the appointment was confirmed. The event is kept.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/alerts/a1000000-0000-4000-8000-000000000002/dismiss",
+        "schema": "DismissRequest",
+        "body": {
+          "reason": "The writing center confirmed Thursday at 2pm by email.",
+          "idempotency_key": "study-deadline-dismiss-0001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "schema": "ReviewAlert",
+        "body": {
+          "id": "a1000000-0000-4000-8000-000000000002",
+          "decision_id": "de000000-0000-4000-8000-000000000002",
+          "decision_title": "Finish essay draft by Wednesday night",
+          "event_id": "ee000000-0000-4000-8000-000000000002",
+          "state": "dismissed",
+          "severity": "medium",
+          "certainty": "possible_change",
+          "reason": "Possible change — please confirm. Your calendar says the writing center appointment may be rescheduled. Your essay deadline was based on that appointment being Thursday at 2pm.",
+          "original_evidence": {
+            "id": "e0000000-0000-4000-8000-000000000006",
+            "source_type": "user_conversation",
+            "source_ref": null,
+            "excerpt": "because my writing center appointment is Thursday at 2pm",
+            "captured_at": "2026-10-12T22:00:00Z",
+            "claim_span": {
+              "start": 46,
+              "end": 102
+            },
+            "trust_tier": "user_stated",
+            "event_id": null
+          },
+          "new_evidence": {
+            "id": "e0000000-0000-4000-8000-000000000007",
+            "source_type": "mock_calendar",
+            "source_ref": "cal-evt-writing-center-15",
+            "excerpt": "Writing Center: your Thursday appointment may be rescheduled. We'll confirm by email.",
+            "captured_at": "2026-10-13T15:30:00Z",
+            "claim_span": null,
+            "trust_tier": "connected_source",
+            "event_id": "ee000000-0000-4000-8000-000000000002"
+          },
+          "impacted": [
+            {
+              "kind": "assumption",
+              "id": "a5000000-0000-4000-8000-000000000002",
+              "label": "Writing center appointment is Thursday, October 15 at 2pm"
+            },
+            {
+              "kind": "decision",
+              "id": "de000000-0000-4000-8000-000000000002",
+              "label": "Finish essay draft by Wednesday night"
+            },
+            {
+              "kind": "commitment",
+              "id": "c0000000-0000-4000-8000-000000000003",
+              "label": "Finish essay draft"
+            }
+          ],
+          "created_at": "2026-10-13T15:30:00Z",
+          "updated_at": "2026-10-13T19:00:00Z"
+        }
+      }
+    }
+  ]
+}

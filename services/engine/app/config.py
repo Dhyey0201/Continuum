@@ -1,6 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -17,6 +18,9 @@ class Settings(BaseSettings):
     demo_mode: bool = False
     database_url: str = "postgresql+psycopg://continuum:local_only@localhost:5432/continuum"
     demo_api_token: str = PLACEHOLDER_SECRET
+    # Single synthetic demo account; every request authenticated by the demo token acts as it.
+    demo_owner_id: UUID = UUID("00000000-0000-4000-8000-00000000000a")
+    demo_reset_key: str | None = None
     api_allowed_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
     aws_region: str = "us-west-2"
     bedrock_model_id: str | None = None
