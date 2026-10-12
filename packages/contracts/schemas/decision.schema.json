@@ -1,0 +1,480 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dhyey0201/Continuum/packages/contracts/schemas/decision.schema.json",
+  "$defs": {
+    "Assumption": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "decision_id": {
+          "format": "uuid",
+          "title": "Decision Id",
+          "type": "string"
+        },
+        "claim": {
+          "title": "Claim",
+          "type": "string"
+        },
+        "valid_from": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Valid From"
+        },
+        "valid_until": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Valid Until"
+        },
+        "state": {
+          "$ref": "#/$defs/AssumptionState"
+        },
+        "importance": {
+          "$ref": "#/$defs/Importance"
+        },
+        "evidence_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "decision_id",
+        "claim",
+        "valid_from",
+        "valid_until",
+        "state",
+        "importance",
+        "evidence_ids"
+      ],
+      "title": "Assumption",
+      "type": "object"
+    },
+    "AssumptionState": {
+      "enum": [
+        "active",
+        "challenged",
+        "invalidated",
+        "restored",
+        "unknown"
+      ],
+      "title": "AssumptionState",
+      "type": "string"
+    },
+    "Commitment": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "decision_id": {
+          "format": "uuid",
+          "title": "Decision Id",
+          "type": "string"
+        },
+        "action": {
+          "title": "Action",
+          "type": "string"
+        },
+        "due_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Due At"
+        },
+        "status": {
+          "$ref": "#/$defs/CommitmentStatus"
+        },
+        "external_action": {
+          "const": false,
+          "default": false,
+          "description": "MVP commitments are app-owned only; nothing external runs",
+          "title": "External Action",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "decision_id",
+        "action",
+        "due_at",
+        "status"
+      ],
+      "title": "Commitment",
+      "type": "object"
+    },
+    "CommitmentStatus": {
+      "enum": [
+        "pending",
+        "done",
+        "cancelled"
+      ],
+      "title": "CommitmentStatus",
+      "type": "string"
+    },
+    "Decision": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "intention": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Intention"
+        },
+        "status": {
+          "$ref": "#/$defs/DecisionStatus"
+        },
+        "effective_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effective Date"
+        },
+        "current_version": {
+          "minimum": 1,
+          "title": "Current Version",
+          "type": "integer"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "intention",
+        "status",
+        "effective_date",
+        "current_version",
+        "created_at",
+        "updated_at"
+      ],
+      "title": "Decision",
+      "type": "object"
+    },
+    "DecisionStatus": {
+      "enum": [
+        "active",
+        "needs_review",
+        "revised",
+        "archived"
+      ],
+      "title": "DecisionStatus",
+      "type": "string"
+    },
+    "Edge": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "from_kind": {
+          "$ref": "#/$defs/NodeKind"
+        },
+        "from_id": {
+          "format": "uuid",
+          "title": "From Id",
+          "type": "string"
+        },
+        "relation": {
+          "$ref": "#/$defs/Relation"
+        },
+        "to_kind": {
+          "$ref": "#/$defs/NodeKind"
+        },
+        "to_id": {
+          "format": "uuid",
+          "title": "To Id",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/EdgeStatus"
+        },
+        "provenance_evidence_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provenance Evidence Id"
+        }
+      },
+      "required": [
+        "id",
+        "from_kind",
+        "from_id",
+        "relation",
+        "to_kind",
+        "to_id",
+        "status",
+        "provenance_evidence_id"
+      ],
+      "title": "Edge",
+      "type": "object"
+    },
+    "EdgeStatus": {
+      "enum": [
+        "stated",
+        "confirmed",
+        "suggested"
+      ],
+      "title": "EdgeStatus",
+      "type": "string"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "source_type": {
+          "$ref": "#/$defs/SourceType"
+        },
+        "source_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "e.g. calendar event id; null for conversation",
+          "title": "Source Ref"
+        },
+        "excerpt": {
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "claim_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextSpan"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trust_tier": {
+          "$ref": "#/$defs/TrustTier"
+        },
+        "event_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Event Id"
+        }
+      },
+      "required": [
+        "id",
+        "source_type",
+        "source_ref",
+        "excerpt",
+        "captured_at",
+        "claim_span",
+        "trust_tier",
+        "event_id"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Importance": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "Importance",
+      "type": "string"
+    },
+    "NodeKind": {
+      "enum": [
+        "decision",
+        "assumption",
+        "commitment",
+        "evidence"
+      ],
+      "title": "NodeKind",
+      "type": "string"
+    },
+    "Relation": {
+      "description": "`A DEPENDS_ON B` means A may need review when B changes.",
+      "enum": [
+        "DEPENDS_ON",
+        "MOTIVATES",
+        "REQUIRES",
+        "AFFECTS"
+      ],
+      "title": "Relation",
+      "type": "string"
+    },
+    "SourceType": {
+      "enum": [
+        "user_conversation",
+        "user_confirmation",
+        "mock_calendar"
+      ],
+      "title": "SourceType",
+      "type": "string"
+    },
+    "TextSpan": {
+      "additionalProperties": false,
+      "description": "Character offsets [start, end) into the source text.",
+      "properties": {
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "TextSpan",
+      "type": "object"
+    },
+    "TrustTier": {
+      "enum": [
+        "user_stated",
+        "user_confirmed",
+        "connected_source"
+      ],
+      "title": "TrustTier",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "$ref": "#/$defs/Decision"
+    },
+    "assumptions": {
+      "items": {
+        "$ref": "#/$defs/Assumption"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "commitments": {
+      "items": {
+        "$ref": "#/$defs/Commitment"
+      },
+      "title": "Commitments",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "edges": {
+      "items": {
+        "$ref": "#/$defs/Edge"
+      },
+      "title": "Edges",
+      "type": "array"
+    },
+    "open_alert_ids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Open Alert Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "decision",
+    "assumptions",
+    "commitments",
+    "evidence",
+    "edges",
+    "open_alert_ids"
+  ],
+  "title": "DecisionGraph",
+  "type": "object"
+}

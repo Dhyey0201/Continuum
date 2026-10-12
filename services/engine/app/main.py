@@ -5,9 +5,9 @@ import uuid
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api import alerts, decisions, demo, events, graph, health
 from app.api.errors import register_error_handlers
-from app.api.health import router as health_router
-from app.config import get_settings
+from app.config import Settings, get_settings
 from app.logging import configure_logging, request_id_var
 
 API_PREFIX = "/api/v1"
@@ -15,8 +15,8 @@ API_PREFIX = "/api/v1"
 logger = logging.getLogger("continuum.request")
 
 
-def create_app() -> FastAPI:
-    settings = get_settings()
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
     configure_logging(settings.log_level)
 
     app = FastAPI(
@@ -24,6 +24,7 @@ def create_app() -> FastAPI:
         version="0.1.0",
         docs_url=None if settings.app_env == "production" else "/docs",
         redoc_url=None,
+        separate_input_output_schemas=False,
     )
 
     app.add_middleware(
@@ -59,7 +60,8 @@ def create_app() -> FastAPI:
             request_id_var.reset(token)
 
     register_error_handlers(app)
-    app.include_router(health_router, prefix=API_PREFIX)
+    for module in (health, decisions, events, alerts, graph, demo):
+        app.include_router(module.router, prefix=API_PREFIX)
     return app
 
 

@@ -1,0 +1,458 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dhyey0201/Continuum/packages/contracts/schemas/decision-proposal.schema.json",
+  "$defs": {
+    "Confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "EvidenceSpan": {
+      "additionalProperties": false,
+      "description": "A quoted span; `text` must equal source_text[start:end].",
+      "properties": {
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "text": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "text"
+      ],
+      "title": "EvidenceSpan",
+      "type": "object"
+    },
+    "ExtractionInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "bedrock",
+            "deterministic_demo"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "model_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Id"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "title": "ExtractionInfo",
+      "type": "object"
+    },
+    "Importance": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "Importance",
+      "type": "string"
+    },
+    "ProposedAssumption": {
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "pattern": "^a[1-5]$",
+          "title": "Ref",
+          "type": "string"
+        },
+        "claim": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Claim",
+          "type": "string"
+        },
+        "valid_from": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid From"
+        },
+        "valid_until": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid Until"
+        },
+        "importance": {
+          "$ref": "#/$defs/Importance",
+          "default": "medium"
+        },
+        "evidence_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidenceSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "ref",
+        "claim"
+      ],
+      "title": "ProposedAssumption",
+      "type": "object"
+    },
+    "ProposedCommitment": {
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "pattern": "^c[1-5]$",
+          "title": "Ref",
+          "type": "string"
+        },
+        "action": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Action",
+          "type": "string"
+        },
+        "due_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Due At"
+        },
+        "evidence_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidenceSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "ref",
+        "action"
+      ],
+      "title": "ProposedCommitment",
+      "type": "object"
+    },
+    "ProposedDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "intention": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Intention"
+        },
+        "effective_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Date"
+        },
+        "evidence_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidenceSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "ProposedDecision",
+      "type": "object"
+    },
+    "ProposedEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "from_ref": {
+          "pattern": "^(decision|a[1-5]|c[1-5])$",
+          "title": "From Ref",
+          "type": "string"
+        },
+        "relation": {
+          "$ref": "#/$defs/Relation"
+        },
+        "to_ref": {
+          "pattern": "^(decision|a[1-5]|c[1-5])$",
+          "title": "To Ref",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "stated",
+            "suggested"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "evidence_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidenceSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "from_ref",
+        "relation",
+        "to_ref",
+        "status"
+      ],
+      "title": "ProposedEdge",
+      "type": "object"
+    },
+    "ProposedReason": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "evidence_span": {
+          "$ref": "#/$defs/EvidenceSpan"
+        }
+      },
+      "required": [
+        "text",
+        "evidence_span"
+      ],
+      "title": "ProposedReason",
+      "type": "object"
+    },
+    "Relation": {
+      "description": "`A DEPENDS_ON B` means A may need review when B changes.",
+      "enum": [
+        "DEPENDS_ON",
+        "MOTIVATES",
+        "REQUIRES",
+        "AFFECTS"
+      ],
+      "title": "Relation",
+      "type": "string"
+    },
+    "TimeMention": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "resolved": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO-8601 date or datetime, or null when ambiguous",
+          "title": "Resolved"
+        },
+        "evidence_span": {
+          "$ref": "#/$defs/EvidenceSpan"
+        }
+      },
+      "required": [
+        "text",
+        "evidence_span"
+      ],
+      "title": "TimeMention",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "An extracted draft. Not persisted until the user confirms it.",
+  "properties": {
+    "proposal_id": {
+      "format": "uuid",
+      "title": "Proposal Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "input_text": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Input Text",
+      "type": "string"
+    },
+    "timezone": {
+      "title": "Timezone",
+      "type": "string"
+    },
+    "decision": {
+      "$ref": "#/$defs/ProposedDecision"
+    },
+    "stated_reasons": {
+      "items": {
+        "$ref": "#/$defs/ProposedReason"
+      },
+      "maxItems": 5,
+      "title": "Stated Reasons",
+      "type": "array"
+    },
+    "assumptions": {
+      "items": {
+        "$ref": "#/$defs/ProposedAssumption"
+      },
+      "maxItems": 5,
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "commitments": {
+      "items": {
+        "$ref": "#/$defs/ProposedCommitment"
+      },
+      "maxItems": 5,
+      "title": "Commitments",
+      "type": "array"
+    },
+    "edges": {
+      "items": {
+        "$ref": "#/$defs/ProposedEdge"
+      },
+      "maxItems": 20,
+      "title": "Edges",
+      "type": "array"
+    },
+    "time_mentions": {
+      "items": {
+        "$ref": "#/$defs/TimeMention"
+      },
+      "maxItems": 10,
+      "title": "Time Mentions",
+      "type": "array"
+    },
+    "questions": {
+      "items": {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Questions",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 10,
+      "title": "Warnings",
+      "type": "array"
+    },
+    "confidence": {
+      "$ref": "#/$defs/Confidence"
+    },
+    "extraction": {
+      "$ref": "#/$defs/ExtractionInfo"
+    }
+  },
+  "required": [
+    "proposal_id",
+    "input_text",
+    "timezone",
+    "decision",
+    "confidence",
+    "extraction"
+  ],
+  "title": "DecisionProposal",
+  "type": "object"
+}

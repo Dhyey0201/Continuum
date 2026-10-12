@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dhyey0201/Continuum/packages/contracts/schemas/graph.schema.json",
+  "$defs": {
+    "EdgeStatus": {
+      "enum": [
+        "stated",
+        "confirmed",
+        "suggested"
+      ],
+      "title": "EdgeStatus",
+      "type": "string"
+    },
+    "GraphEdge": {
+      "additionalProperties": false,
+      "description": "Directed: `source` relation `target` (e.g. commitment DEPENDS_ON decision).\n\n`EVIDENCED_BY` links a node to the evidence quoting it. It is derived for display and\nnever participates in impact traversal.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "source": {
+          "format": "uuid",
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "format": "uuid",
+          "title": "Target",
+          "type": "string"
+        },
+        "relation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Relation"
+            },
+            {
+              "const": "EVIDENCED_BY",
+              "type": "string"
+            }
+          ],
+          "title": "Relation"
+        },
+        "status": {
+          "$ref": "#/$defs/EdgeStatus"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "target",
+        "relation",
+        "status"
+      ],
+      "title": "GraphEdge",
+      "type": "object"
+    },
+    "GraphNode": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/NodeKind"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "state": {
+          "description": "Status/state of the node (e.g. needs_review); trust tier for evidence",
+          "title": "State",
+          "type": "string"
+        },
+        "decision_id": {
+          "format": "uuid",
+          "title": "Decision Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "state",
+        "decision_id"
+      ],
+      "title": "GraphNode",
+      "type": "object"
+    },
+    "NodeKind": {
+      "enum": [
+        "decision",
+        "assumption",
+        "commitment",
+        "evidence"
+      ],
+      "title": "NodeKind",
+      "type": "string"
+    },
+    "Relation": {
+      "description": "`A DEPENDS_ON B` means A may need review when B changes.",
+      "enum": [
+        "DEPENDS_ON",
+        "MOTIVATES",
+        "REQUIRES",
+        "AFFECTS"
+      ],
+      "title": "Relation",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/GraphNode"
+      },
+      "title": "Nodes",
+      "type": "array"
+    },
+    "edges": {
+      "items": {
+        "$ref": "#/$defs/GraphEdge"
+      },
+      "title": "Edges",
+      "type": "array"
+    }
+  },
+  "required": [
+    "nodes",
+    "edges"
+  ],
+  "title": "Graph",
+  "type": "object"
+}

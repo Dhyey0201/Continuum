@@ -1,0 +1,1163 @@
+{
+  "scenario": "family-trip",
+  "title": "Friday became Saturday",
+  "description": "Monday: the user decides to visit their parents Saturday because a presentation is Friday. Wednesday: the presentation moves to Saturday, which challenges the assumption, flags the decision and the train commitment, and the user revises the plan to Sunday.",
+  "timezone": "America/Phoenix",
+  "extraction_mode": "deterministic_demo",
+  "steps": [
+    {
+      "id": "extract",
+      "description": "Draft a decision from Monday's statement. Nothing is saved.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/decisions/extract",
+        "schema": "ExtractRequest",
+        "body": {
+          "text": "I'm visiting my parents Saturday, since my presentation is Friday. Remind me to book a train Friday evening.",
+          "timezone": "America/Phoenix",
+          "source": "user_conversation"
+        }
+      },
+      "response": {
+        "status": 200,
+        "schema": "DecisionProposal",
+        "body": {
+          "proposal_id": "b0000000-0000-4000-8000-000000000001",
+          "schema_version": "1.0",
+          "input_text": "I'm visiting my parents Saturday, since my presentation is Friday. Remind me to book a train Friday evening.",
+          "timezone": "America/Phoenix",
+          "decision": {
+            "title": "Visit parents Saturday",
+            "intention": "Visit my parents",
+            "effective_date": "2026-10-17",
+            "evidence_span": {
+              "start": 0,
+              "end": 32,
+              "text": "I'm visiting my parents Saturday"
+            }
+          },
+          "stated_reasons": [
+            {
+              "text": "My presentation is on Friday",
+              "evidence_span": {
+                "start": 34,
+                "end": 65,
+                "text": "since my presentation is Friday"
+              }
+            }
+          ],
+          "assumptions": [
+            {
+              "ref": "a1",
+              "claim": "Work presentation is on Friday, October 16",
+              "valid_from": null,
+              "valid_until": null,
+              "importance": "high",
+              "evidence_span": {
+                "start": 40,
+                "end": 65,
+                "text": "my presentation is Friday"
+              }
+            }
+          ],
+          "commitments": [
+            {
+              "ref": "c1",
+              "action": "Book a train to visit parents",
+              "due_at": "2026-10-17T01:00:00Z",
+              "evidence_span": {
+                "start": 67,
+                "end": 107,
+                "text": "Remind me to book a train Friday evening"
+              }
+            }
+          ],
+          "edges": [
+            {
+              "from_ref": "decision",
+              "relation": "DEPENDS_ON",
+              "to_ref": "a1",
+              "status": "stated",
+              "evidence_span": {
+                "start": 34,
+                "end": 65,
+                "text": "since my presentation is Friday"
+              }
+            },
+            {
+              "from_ref": "c1",
+              "relation": "DEPENDS_ON",
+              "to_ref": "decision",
+              "status": "stated",
+              "evidence_span": {
+                "start": 67,
+                "end": 107,
+                "text": "Remind me to book a train Friday evening"
+              }
+            }
+          ],
+          "time_mentions": [
+            {
+              "text": "Saturday",
+              "resolved": "2026-10-17",
+              "evidence_span": {
+                "start": 24,
+                "end": 32,
+                "text": "Saturday"
+              }
+            },
+            {
+              "text": "Friday",
+              "resolved": "2026-10-16",
+              "evidence_span": {
+                "start": 59,
+                "end": 65,
+                "text": "Friday"
+              }
+            },
+            {
+              "text": "Friday evening",
+              "resolved": "2026-10-16T18:00:00-07:00",
+              "evidence_span": {
+                "start": 93,
+                "end": 107,
+                "text": "Friday evening"
+              }
+            }
+          ],
+          "questions": [],
+          "warnings": [],
+          "confidence": "high",
+          "extraction": {
+            "mode": "deterministic_demo",
+            "model_id": null
+          }
+        }
+      }
+    },
+    {
+      "id": "confirm",
+      "description": "User reviews the draft and saves it.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/decisions",
+        "schema": "ConfirmDecisionRequest",
+        "body": {
+          "proposal": {
+            "proposal_id": "b0000000-0000-4000-8000-000000000001",
+            "schema_version": "1.0",
+            "input_text": "I'm visiting my parents Saturday, since my presentation is Friday. Remind me to book a train Friday evening.",
+            "timezone": "America/Phoenix",
+            "decision": {
+              "title": "Visit parents Saturday",
+              "intention": "Visit my parents",
+              "effective_date": "2026-10-17",
+              "evidence_span": {
+                "start": 0,
+                "end": 32,
+                "text": "I'm visiting my parents Saturday"
+              }
+            },
+            "stated_reasons": [
+              {
+                "text": "My presentation is on Friday",
+                "evidence_span": {
+                  "start": 34,
+                  "end": 65,
+                  "text": "since my presentation is Friday"
+                }
+              }
+            ],
+            "assumptions": [
+              {
+                "ref": "a1",
+                "claim": "Work presentation is on Friday, October 16",
+                "valid_from": null,
+                "valid_until": null,
+                "importance": "high",
+                "evidence_span": {
+                  "start": 40,
+                  "end": 65,
+                  "text": "my presentation is Friday"
+                }
+              }
+            ],
+            "commitments": [
+              {
+                "ref": "c1",
+                "action": "Book a train to visit parents",
+                "due_at": "2026-10-17T01:00:00Z",
+                "evidence_span": {
+                  "start": 67,
+                  "end": 107,
+                  "text": "Remind me to book a train Friday evening"
+                }
+              }
+            ],
+            "edges": [
+              {
+                "from_ref": "decision",
+                "relation": "DEPENDS_ON",
+                "to_ref": "a1",
+                "status": "stated",
+                "evidence_span": {
+                  "start": 34,
+                  "end": 65,
+                  "text": "since my presentation is Friday"
+                }
+              },
+              {
+                "from_ref": "c1",
+                "relation": "DEPENDS_ON",
+                "to_ref": "decision",
+                "status": "stated",
+                "evidence_span": {
+                  "start": 67,
+                  "end": 107,
+                  "text": "Remind me to book a train Friday evening"
+                }
+              }
+            ],
+            "time_mentions": [
+              {
+                "text": "Saturday",
+                "resolved": "2026-10-17",
+                "evidence_span": {
+                  "start": 24,
+                  "end": 32,
+                  "text": "Saturday"
+                }
+              },
+              {
+                "text": "Friday",
+                "resolved": "2026-10-16",
+                "evidence_span": {
+                  "start": 59,
+                  "end": 65,
+                  "text": "Friday"
+                }
+              },
+              {
+                "text": "Friday evening",
+                "resolved": "2026-10-16T18:00:00-07:00",
+                "evidence_span": {
+                  "start": 93,
+                  "end": 107,
+                  "text": "Friday evening"
+                }
+              }
+            ],
+            "questions": [],
+            "warnings": [],
+            "confidence": "high",
+            "extraction": {
+              "mode": "deterministic_demo",
+              "model_id": null
+            }
+          },
+          "explicit_confirmation": true,
+          "idempotency_key": "family-trip-confirm-0001"
+        }
+      },
+      "response": {
+        "status": 201,
+        "schema": "DecisionGraph",
+        "body": {
+          "decision": {
+            "id": "de000000-0000-4000-8000-000000000001",
+            "title": "Visit parents Saturday",
+            "intention": "Visit my parents",
+            "status": "active",
+            "effective_date": "2026-10-17",
+            "current_version": 1,
+            "created_at": "2026-10-12T17:00:00Z",
+            "updated_at": "2026-10-12T17:00:00Z"
+          },
+          "assumptions": [
+            {
+              "id": "a5000000-0000-4000-8000-000000000001",
+              "decision_id": "de000000-0000-4000-8000-000000000001",
+              "claim": "Work presentation is on Friday, October 16",
+              "valid_from": null,
+              "valid_until": null,
+              "state": "active",
+              "importance": "high",
+              "evidence_ids": [
+                "e0000000-0000-4000-8000-000000000001"
+              ]
+            }
+          ],
+          "commitments": [
+            {
+              "id": "c0000000-0000-4000-8000-000000000001",
+              "decision_id": "de000000-0000-4000-8000-000000000001",
+              "action": "Book a train to visit parents",
+              "due_at": "2026-10-17T01:00:00Z",
+              "status": "pending",
+              "external_action": false
+            }
+          ],
+          "evidence": [
+            {
+              "id": "e0000000-0000-4000-8000-000000000000",
+              "source_type": "user_conversation",
+              "source_ref": null,
+              "excerpt": "I'm visiting my parents Saturday",
+              "captured_at": "2026-10-12T17:00:00Z",
+              "claim_span": {
+                "start": 0,
+                "end": 32
+              },
+              "trust_tier": "user_stated",
+              "event_id": null
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000001",
+              "source_type": "user_conversation",
+              "source_ref": null,
+              "excerpt": "since my presentation is Friday",
+              "captured_at": "2026-10-12T17:00:00Z",
+              "claim_span": {
+                "start": 34,
+                "end": 65
+              },
+              "trust_tier": "user_stated",
+              "event_id": null
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000002",
+              "source_type": "user_conversation",
+              "source_ref": null,
+              "excerpt": "Remind me to book a train Friday evening",
+              "captured_at": "2026-10-12T17:00:00Z",
+              "claim_span": {
+                "start": 67,
+                "end": 107
+              },
+              "trust_tier": "user_stated",
+              "event_id": null
+            }
+          ],
+          "edges": [
+            {
+              "id": "ed000000-0000-4000-8000-000000000001",
+              "from_kind": "decision",
+              "from_id": "de000000-0000-4000-8000-000000000001",
+              "relation": "DEPENDS_ON",
+              "to_kind": "assumption",
+              "to_id": "a5000000-0000-4000-8000-000000000001",
+              "status": "stated",
+              "provenance_evidence_id": "e0000000-0000-4000-8000-000000000001"
+            },
+            {
+              "id": "ed000000-0000-4000-8000-000000000002",
+              "from_kind": "commitment",
+              "from_id": "c0000000-0000-4000-8000-000000000001",
+              "relation": "DEPENDS_ON",
+              "to_kind": "decision",
+              "to_id": "de000000-0000-4000-8000-000000000001",
+              "status": "stated",
+              "provenance_evidence_id": "e0000000-0000-4000-8000-000000000002"
+            }
+          ],
+          "open_alert_ids": []
+        }
+      }
+    },
+    {
+      "id": "list-before",
+      "description": "Decision library after saving.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/decisions",
+        "schema": null,
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "schema": "DecisionList",
+        "body": {
+          "items": [
+            {
+              "id": "de000000-0000-4000-8000-000000000001",
+              "title": "Visit parents Saturday",
+              "status": "active",
+              "effective_date": "2026-10-17",
+              "next_due_at": "2026-10-17T01:00:00Z",
+              "open_alert_count": 0,
+              "current_version": 1,
+              "updated_at": "2026-10-12T17:00:00Z"
+            }
+          ],
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "id": "change",
+      "description": "Wednesday: the user says the presentation moved.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/events",
+        "schema": "EventRequest",
+        "body": {
+          "source": "user_conversation",
+          "source_event_id": "conv-2026-10-14-001",
+          "source_version": 1,
+          "event_time": "2026-10-14T16:00:00Z",
+          "excerpt": "The presentation has been moved to Saturday morning.",
+          "facts": [
+            {
+              "field": "presentation.date",
+              "subject": "Work presentation",
+              "old": "2026-10-16",
+              "new": "2026-10-17"
+            }
+          ],
+          "idempotency_key": "family-trip-event-0001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "schema": "EventResult",
+        "body": {
+          "event_id": "ee000000-0000-4000-8000-000000000001",
+          "deduplicated": false,
+          "impact": {
+            "candidate_assumption_ids": [
+              "a5000000-0000-4000-8000-000000000001"
+            ],
+            "review_decision_ids": [
+              "de000000-0000-4000-8000-000000000001"
+            ],
+            "review_commitment_ids": [
+              "c0000000-0000-4000-8000-000000000001"
+            ],
+            "alert_ids": [
+              "a1000000-0000-4000-8000-000000000001"
+            ],
+            "status": "needs_review",
+            "explanation": "Your Saturday visit depended on your presentation being on Friday. The presentation moved to Saturday morning, so the visit and the train booking may need review.",
+            "evidence_refs": [
+              "e0000000-0000-4000-8000-000000000001",
+              "e0000000-0000-4000-8000-000000000003"
+            ],
+            "certainty": "verified_change"
+          }
+        }
+      }
+    },
+    {
+      "id": "change-replay",
+      "description": "The same event is retried; the original result comes back, no new alert.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/events",
+        "schema": "EventRequest",
+        "body": {
+          "source": "user_conversation",
+          "source_event_id": "conv-2026-10-14-001",
+          "source_version": 1,
+          "event_time": "2026-10-14T16:00:00Z",
+          "excerpt": "The presentation has been moved to Saturday morning.",
+          "facts": [
+            {
+              "field": "presentation.date",
+              "subject": "Work presentation",
+              "old": "2026-10-16",
+              "new": "2026-10-17"
+            }
+          ],
+          "idempotency_key": "family-trip-event-0001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "schema": "EventResult",
+        "body": {
+          "event_id": "ee000000-0000-4000-8000-000000000001",
+          "deduplicated": true,
+          "impact": {
+            "candidate_assumption_ids": [
+              "a5000000-0000-4000-8000-000000000001"
+            ],
+            "review_decision_ids": [
+              "de000000-0000-4000-8000-000000000001"
+            ],
+            "review_commitment_ids": [
+              "c0000000-0000-4000-8000-000000000001"
+            ],
+            "alert_ids": [
+              "a1000000-0000-4000-8000-000000000001"
+            ],
+            "status": "needs_review",
+            "explanation": "Your Saturday visit depended on your presentation being on Friday. The presentation moved to Saturday morning, so the visit and the train booking may need review.",
+            "evidence_refs": [
+              "e0000000-0000-4000-8000-000000000001",
+              "e0000000-0000-4000-8000-000000000003"
+            ],
+            "certainty": "verified_change"
+          }
+        }
+      }
+    },
+    {
+      "id": "alerts",
+      "description": "The review queue shows old vs new evidence.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts?state=open",
+        "schema": null,
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "schema": "AlertList",
+        "body": {
+          "items": [
+            {
+              "id": "a1000000-0000-4000-8000-000000000001",
+              "decision_id": "de000000-0000-4000-8000-000000000001",
+              "decision_title": "Visit parents Saturday",
+              "event_id": "ee000000-0000-4000-8000-000000000001",
+              "state": "open",
+              "severity": "high",
+              "certainty": "verified_change",
+              "reason": "Your Saturday visit depended on your presentation being on Friday. The presentation moved to Saturday morning, so the visit and the train booking may need review.",
+              "original_evidence": {
+                "id": "e0000000-0000-4000-8000-000000000001",
+                "source_type": "user_conversation",
+                "source_ref": null,
+                "excerpt": "since my presentation is Friday",
+                "captured_at": "2026-10-12T17:00:00Z",
+                "claim_span": {
+                  "start": 34,
+                  "end": 65
+                },
+                "trust_tier": "user_stated",
+                "event_id": null
+              },
+              "new_evidence": {
+                "id": "e0000000-0000-4000-8000-000000000003",
+                "source_type": "user_conversation",
+                "source_ref": "conv-2026-10-14-001",
+                "excerpt": "The presentation has been moved to Saturday morning.",
+                "captured_at": "2026-10-14T16:00:00Z",
+                "claim_span": null,
+                "trust_tier": "user_stated",
+                "event_id": "ee000000-0000-4000-8000-000000000001"
+              },
+              "impacted": [
+                {
+                  "kind": "assumption",
+                  "id": "a5000000-0000-4000-8000-000000000001",
+                  "label": "Work presentation is on Friday, October 16"
+                },
+                {
+                  "kind": "decision",
+                  "id": "de000000-0000-4000-8000-000000000001",
+                  "label": "Visit parents Saturday"
+                },
+                {
+                  "kind": "commitment",
+                  "id": "c0000000-0000-4000-8000-000000000001",
+                  "label": "Book a train to visit parents"
+                }
+              ],
+              "created_at": "2026-10-14T16:00:00Z",
+              "updated_at": "2026-10-14T16:00:00Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "decision-needs-review",
+      "description": "Decision details while the review is open.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/decisions/de000000-0000-4000-8000-000000000001",
+        "schema": null,
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "schema": "DecisionGraph",
+        "body": {
+          "decision": {
+            "id": "de000000-0000-4000-8000-000000000001",
+            "title": "Visit parents Saturday",
+            "intention": "Visit my parents",
+            "status": "needs_review",
+            "effective_date": "2026-10-17",
+            "current_version": 1,
+            "created_at": "2026-10-12T17:00:00Z",
+            "updated_at": "2026-10-14T16:00:00Z"
+          },
+          "assumptions": [
+            {
+              "id": "a5000000-0000-4000-8000-000000000001",
+              "decision_id": "de000000-0000-4000-8000-000000000001",
+              "claim": "Work presentation is on Friday, October 16",
+              "valid_from": null,
+              "valid_until": null,
+              "state": "challenged",
+              "importance": "high",
+              "evidence_ids": [
+                "e0000000-0000-4000-8000-000000000001",
+                "e0000000-0000-4000-8000-000000000003"
+              ]
+            }
+          ],
+          "commitments": [
+            {
+              "id": "c0000000-0000-4000-8000-000000000001",
+              "decision_id": "de000000-0000-4000-8000-000000000001",
+              "action": "Book a train to visit parents",
+              "due_at": "2026-10-17T01:00:00Z",
+              "status": "pending",
+              "external_action": false
+            }
+          ],
+          "evidence": [
+            {
+              "id": "e0000000-0000-4000-8000-000000000000",
+              "source_type": "user_conversation",
+              "source_ref": null,
+              "excerpt": "I'm visiting my parents Saturday",
+              "captured_at": "2026-10-12T17:00:00Z",
+              "claim_span": {
+                "start": 0,
+                "end": 32
+              },
+              "trust_tier": "user_stated",
+              "event_id": null
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000001",
+              "source_type": "user_conversation",
+              "source_ref": null,
+              "excerpt": "since my presentation is Friday",
+              "captured_at": "2026-10-12T17:00:00Z",
+              "claim_span": {
+                "start": 34,
+                "end": 65
+              },
+              "trust_tier": "user_stated",
+              "event_id": null
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000002",
+              "source_type": "user_conversation",
+              "source_ref": null,
+              "excerpt": "Remind me to book a train Friday evening",
+              "captured_at": "2026-10-12T17:00:00Z",
+              "claim_span": {
+                "start": 67,
+                "end": 107
+              },
+              "trust_tier": "user_stated",
+              "event_id": null
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000003",
+              "source_type": "user_conversation",
+              "source_ref": "conv-2026-10-14-001",
+              "excerpt": "The presentation has been moved to Saturday morning.",
+              "captured_at": "2026-10-14T16:00:00Z",
+              "claim_span": null,
+              "trust_tier": "user_stated",
+              "event_id": "ee000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "edges": [
+            {
+              "id": "ed000000-0000-4000-8000-000000000001",
+              "from_kind": "decision",
+              "from_id": "de000000-0000-4000-8000-000000000001",
+              "relation": "DEPENDS_ON",
+              "to_kind": "assumption",
+              "to_id": "a5000000-0000-4000-8000-000000000001",
+              "status": "stated",
+              "provenance_evidence_id": "e0000000-0000-4000-8000-000000000001"
+            },
+            {
+              "id": "ed000000-0000-4000-8000-000000000002",
+              "from_kind": "commitment",
+              "from_id": "c0000000-0000-4000-8000-000000000001",
+              "relation": "DEPENDS_ON",
+              "to_kind": "decision",
+              "to_id": "de000000-0000-4000-8000-000000000001",
+              "status": "stated",
+              "provenance_evidence_id": "e0000000-0000-4000-8000-000000000002"
+            }
+          ],
+          "open_alert_ids": [
+            "a1000000-0000-4000-8000-000000000001"
+          ]
+        }
+      }
+    },
+    {
+      "id": "revise",
+      "description": "User confirms moving the trip to Sunday and adds a call note.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/decisions/de000000-0000-4000-8000-000000000001/revise",
+        "schema": "ReviseRequest",
+        "body": {
+          "expected_version": 1,
+          "patch": {
+            "title": "Visit parents Sunday",
+            "intention": null,
+            "effective_date": "2026-10-18",
+            "assumption_updates": [
+              {
+                "id": "a5000000-0000-4000-8000-000000000001",
+                "claim": null,
+                "state": "invalidated"
+              }
+            ],
+            "commitment_updates": [
+              {
+                "id": "c0000000-0000-4000-8000-000000000001",
+                "action": "Book a train to visit parents on Sunday",
+                "due_at": "2026-10-18T01:00:00Z",
+                "status": null
+              }
+            ],
+            "new_commitments": [
+              {
+                "action": "Call my parents about the new plan",
+                "due_at": null
+              }
+            ]
+          },
+          "reason": "Move my trip to Sunday, and leave a note to call my parents.",
+          "confirmation": true,
+          "idempotency_key": "family-trip-revise-0001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "schema": "DecisionGraph",
+        "body": {
+          "decision": {
+            "id": "de000000-0000-4000-8000-000000000001",
+            "title": "Visit parents Sunday",
+            "intention": "Visit my parents",
+            "status": "active",
+            "effective_date": "2026-10-18",
+            "current_version": 2,
+            "created_at": "2026-10-12T17:00:00Z",
+            "updated_at": "2026-10-14T16:05:00Z"
+          },
+          "assumptions": [
+            {
+              "id": "a5000000-0000-4000-8000-000000000001",
+              "decision_id": "de000000-0000-4000-8000-000000000001",
+              "claim": "Work presentation is on Friday, October 16",
+              "valid_from": null,
+              "valid_until": null,
+              "state": "invalidated",
+              "importance": "high",
+              "evidence_ids": [
+                "e0000000-0000-4000-8000-000000000001",
+                "e0000000-0000-4000-8000-000000000003"
+              ]
+            }
+          ],
+          "commitments": [
+            {
+              "id": "c0000000-0000-4000-8000-000000000001",
+              "decision_id": "de000000-0000-4000-8000-000000000001",
+              "action": "Book a train to visit parents on Sunday",
+              "due_at": "2026-10-18T01:00:00Z",
+              "status": "pending",
+              "external_action": false
+            },
+            {
+              "id": "c0000000-0000-4000-8000-000000000002",
+              "decision_id": "de000000-0000-4000-8000-000000000001",
+              "action": "Call my parents about the new plan",
+              "due_at": null,
+              "status": "pending",
+              "external_action": false
+            }
+          ],
+          "evidence": [
+            {
+              "id": "e0000000-0000-4000-8000-000000000000",
+              "source_type": "user_conversation",
+              "source_ref": null,
+              "excerpt": "I'm visiting my parents Saturday",
+              "captured_at": "2026-10-12T17:00:00Z",
+              "claim_span": {
+                "start": 0,
+                "end": 32
+              },
+              "trust_tier": "user_stated",
+              "event_id": null
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000001",
+              "source_type": "user_conversation",
+              "source_ref": null,
+              "excerpt": "since my presentation is Friday",
+              "captured_at": "2026-10-12T17:00:00Z",
+              "claim_span": {
+                "start": 34,
+                "end": 65
+              },
+              "trust_tier": "user_stated",
+              "event_id": null
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000002",
+              "source_type": "user_conversation",
+              "source_ref": null,
+              "excerpt": "Remind me to book a train Friday evening",
+              "captured_at": "2026-10-12T17:00:00Z",
+              "claim_span": {
+                "start": 67,
+                "end": 107
+              },
+              "trust_tier": "user_stated",
+              "event_id": null
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000003",
+              "source_type": "user_conversation",
+              "source_ref": "conv-2026-10-14-001",
+              "excerpt": "The presentation has been moved to Saturday morning.",
+              "captured_at": "2026-10-14T16:00:00Z",
+              "claim_span": null,
+              "trust_tier": "user_stated",
+              "event_id": "ee000000-0000-4000-8000-000000000001"
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000004",
+              "source_type": "user_confirmation",
+              "source_ref": null,
+              "excerpt": "Move my trip to Sunday, and leave a note to call my parents.",
+              "captured_at": "2026-10-14T16:05:00Z",
+              "claim_span": null,
+              "trust_tier": "user_confirmed",
+              "event_id": null
+            }
+          ],
+          "edges": [
+            {
+              "id": "ed000000-0000-4000-8000-000000000001",
+              "from_kind": "decision",
+              "from_id": "de000000-0000-4000-8000-000000000001",
+              "relation": "DEPENDS_ON",
+              "to_kind": "assumption",
+              "to_id": "a5000000-0000-4000-8000-000000000001",
+              "status": "stated",
+              "provenance_evidence_id": "e0000000-0000-4000-8000-000000000001"
+            },
+            {
+              "id": "ed000000-0000-4000-8000-000000000002",
+              "from_kind": "commitment",
+              "from_id": "c0000000-0000-4000-8000-000000000001",
+              "relation": "DEPENDS_ON",
+              "to_kind": "decision",
+              "to_id": "de000000-0000-4000-8000-000000000001",
+              "status": "stated",
+              "provenance_evidence_id": "e0000000-0000-4000-8000-000000000002"
+            },
+            {
+              "id": "ed000000-0000-4000-8000-000000000003",
+              "from_kind": "commitment",
+              "from_id": "c0000000-0000-4000-8000-000000000002",
+              "relation": "DEPENDS_ON",
+              "to_kind": "decision",
+              "to_id": "de000000-0000-4000-8000-000000000001",
+              "status": "confirmed",
+              "provenance_evidence_id": "e0000000-0000-4000-8000-000000000004"
+            }
+          ],
+          "open_alert_ids": []
+        }
+      }
+    },
+    {
+      "id": "timeline",
+      "description": "Why did I change the visit? Cited before/after history.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/decisions/de000000-0000-4000-8000-000000000001/timeline",
+        "schema": null,
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "schema": "Timeline",
+        "body": {
+          "decision_id": "de000000-0000-4000-8000-000000000001",
+          "current_version": 2,
+          "entries": [
+            {
+              "at": "2026-10-12T17:00:00Z",
+              "kind": "decision_created",
+              "version": 1,
+              "summary": "You decided to visit your parents Saturday because your presentation is Friday.",
+              "evidence_ids": [
+                "e0000000-0000-4000-8000-000000000000",
+                "e0000000-0000-4000-8000-000000000001",
+                "e0000000-0000-4000-8000-000000000002"
+              ],
+              "alert_id": null,
+              "revision": null
+            },
+            {
+              "at": "2026-10-14T16:00:00Z",
+              "kind": "evidence_added",
+              "version": 1,
+              "summary": "You said the presentation moved to Saturday morning.",
+              "evidence_ids": [
+                "e0000000-0000-4000-8000-000000000003"
+              ],
+              "alert_id": null,
+              "revision": null
+            },
+            {
+              "at": "2026-10-14T16:00:00Z",
+              "kind": "alert_opened",
+              "version": 1,
+              "summary": "Your Saturday visit depended on your presentation being on Friday. The presentation moved to Saturday morning, so the visit and the train booking may need review.",
+              "evidence_ids": [
+                "e0000000-0000-4000-8000-000000000001",
+                "e0000000-0000-4000-8000-000000000003"
+              ],
+              "alert_id": "a1000000-0000-4000-8000-000000000001",
+              "revision": null
+            },
+            {
+              "at": "2026-10-14T16:05:00Z",
+              "kind": "decision_revised",
+              "version": 2,
+              "summary": "You moved the visit to Sunday and added a note to call your parents.",
+              "evidence_ids": [
+                "e0000000-0000-4000-8000-000000000004"
+              ],
+              "alert_id": null,
+              "revision": {
+                "id": "f0000000-0000-4000-8000-000000000001",
+                "decision_id": "de000000-0000-4000-8000-000000000001",
+                "prior_version": 1,
+                "new_version": 2,
+                "diff": [
+                  {
+                    "field": "title",
+                    "old": "Visit parents Saturday",
+                    "new": "Visit parents Sunday"
+                  },
+                  {
+                    "field": "effective_date",
+                    "old": "2026-10-17",
+                    "new": "2026-10-18"
+                  },
+                  {
+                    "field": "assumptions[a5000000-0000-4000-8000-000000000001].state",
+                    "old": "challenged",
+                    "new": "invalidated"
+                  },
+                  {
+                    "field": "commitments[c0000000-0000-4000-8000-000000000001].action",
+                    "old": "Book a train to visit parents",
+                    "new": "Book a train to visit parents on Sunday"
+                  },
+                  {
+                    "field": "commitments[c0000000-0000-4000-8000-000000000001].due_at",
+                    "old": "2026-10-17T01:00:00Z",
+                    "new": "2026-10-18T01:00:00Z"
+                  },
+                  {
+                    "field": "commitments[c0000000-0000-4000-8000-000000000002]",
+                    "old": null,
+                    "new": {
+                      "action": "Call my parents about the new plan",
+                      "due_at": null
+                    }
+                  }
+                ],
+                "changed_by": "user",
+                "reason_evidence_id": "e0000000-0000-4000-8000-000000000004",
+                "created_at": "2026-10-14T16:05:00Z"
+              }
+            },
+            {
+              "at": "2026-10-14T16:05:00Z",
+              "kind": "alert_resolved",
+              "version": 2,
+              "summary": "Review resolved by your revision.",
+              "evidence_ids": [
+                "e0000000-0000-4000-8000-000000000004"
+              ],
+              "alert_id": "a1000000-0000-4000-8000-000000000001",
+              "revision": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "graph",
+      "description": "Graph after the revision.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/graph?decision_id=de000000-0000-4000-8000-000000000001",
+        "schema": null,
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "schema": "Graph",
+        "body": {
+          "nodes": [
+            {
+              "id": "de000000-0000-4000-8000-000000000001",
+              "kind": "decision",
+              "label": "Visit parents Sunday",
+              "state": "active",
+              "decision_id": "de000000-0000-4000-8000-000000000001"
+            },
+            {
+              "id": "a5000000-0000-4000-8000-000000000001",
+              "kind": "assumption",
+              "label": "Work presentation is on Friday, October 16",
+              "state": "invalidated",
+              "decision_id": "de000000-0000-4000-8000-000000000001"
+            },
+            {
+              "id": "c0000000-0000-4000-8000-000000000001",
+              "kind": "commitment",
+              "label": "Book a train to visit parents on Sunday",
+              "state": "pending",
+              "decision_id": "de000000-0000-4000-8000-000000000001"
+            },
+            {
+              "id": "c0000000-0000-4000-8000-000000000002",
+              "kind": "commitment",
+              "label": "Call my parents about the new plan",
+              "state": "pending",
+              "decision_id": "de000000-0000-4000-8000-000000000001"
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000000",
+              "kind": "evidence",
+              "label": "I'm visiting my parents Saturday",
+              "state": "user_stated",
+              "decision_id": "de000000-0000-4000-8000-000000000001"
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000001",
+              "kind": "evidence",
+              "label": "since my presentation is Friday",
+              "state": "user_stated",
+              "decision_id": "de000000-0000-4000-8000-000000000001"
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000002",
+              "kind": "evidence",
+              "label": "Remind me to book a train Friday evening",
+              "state": "user_stated",
+              "decision_id": "de000000-0000-4000-8000-000000000001"
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000003",
+              "kind": "evidence",
+              "label": "The presentation has been moved to Saturday morning.",
+              "state": "user_stated",
+              "decision_id": "de000000-0000-4000-8000-000000000001"
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000004",
+              "kind": "evidence",
+              "label": "Move my trip to Sunday, and leave a note to call my parents.",
+              "state": "user_confirmed",
+              "decision_id": "de000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "edges": [
+            {
+              "id": "ed000000-0000-4000-8000-000000000001",
+              "source": "de000000-0000-4000-8000-000000000001",
+              "target": "a5000000-0000-4000-8000-000000000001",
+              "relation": "DEPENDS_ON",
+              "status": "stated"
+            },
+            {
+              "id": "ed000000-0000-4000-8000-000000000002",
+              "source": "c0000000-0000-4000-8000-000000000001",
+              "target": "de000000-0000-4000-8000-000000000001",
+              "relation": "DEPENDS_ON",
+              "status": "stated"
+            },
+            {
+              "id": "ed000000-0000-4000-8000-000000000003",
+              "source": "c0000000-0000-4000-8000-000000000002",
+              "target": "de000000-0000-4000-8000-000000000001",
+              "relation": "DEPENDS_ON",
+              "status": "confirmed"
+            },
+            {
+              "id": "evidence:de000000-0000-4000-8000-000000000001:e0000000-0000-4000-8000-000000000000",
+              "source": "de000000-0000-4000-8000-000000000001",
+              "target": "e0000000-0000-4000-8000-000000000000",
+              "relation": "EVIDENCED_BY",
+              "status": "stated"
+            },
+            {
+              "id": "evidence:a5000000-0000-4000-8000-000000000001:e0000000-0000-4000-8000-000000000001",
+              "source": "a5000000-0000-4000-8000-000000000001",
+              "target": "e0000000-0000-4000-8000-000000000001",
+              "relation": "EVIDENCED_BY",
+              "status": "stated"
+            },
+            {
+              "id": "evidence:a5000000-0000-4000-8000-000000000001:e0000000-0000-4000-8000-000000000003",
+              "source": "a5000000-0000-4000-8000-000000000001",
+              "target": "e0000000-0000-4000-8000-000000000003",
+              "relation": "EVIDENCED_BY",
+              "status": "stated"
+            },
+            {
+              "id": "evidence:c0000000-0000-4000-8000-000000000001:e0000000-0000-4000-8000-000000000002",
+              "source": "c0000000-0000-4000-8000-000000000001",
+              "target": "e0000000-0000-4000-8000-000000000002",
+              "relation": "EVIDENCED_BY",
+              "status": "stated"
+            },
+            {
+              "id": "evidence:c0000000-0000-4000-8000-000000000002:e0000000-0000-4000-8000-000000000004",
+              "source": "c0000000-0000-4000-8000-000000000002",
+              "target": "e0000000-0000-4000-8000-000000000004",
+              "relation": "EVIDENCED_BY",
+              "status": "stated"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "alerts-after",
+      "description": "No open reviews remain.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts?state=open",
+        "schema": null,
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "schema": "AlertList",
+        "body": {
+          "items": []
+        }
+      }
+    }
+  ]
+}

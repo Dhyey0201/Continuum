@@ -1,0 +1,300 @@
+{
+  "scenario": "negative-unrelated-event",
+  "title": "Unrelated change, no alert",
+  "description": "Starting from the saved family-trip decision, an unrelated calendar change (a dentist appointment) arrives. Nothing depends on it, so no alert is raised.",
+  "timezone": "America/Phoenix",
+  "extraction_mode": "deterministic_demo",
+  "steps": [
+    {
+      "id": "confirm",
+      "description": "Same saved decision as the family-trip scenario.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/decisions",
+        "schema": "ConfirmDecisionRequest",
+        "body": {
+          "proposal": {
+            "proposal_id": "b0000000-0000-4000-8000-000000000001",
+            "schema_version": "1.0",
+            "input_text": "I'm visiting my parents Saturday, since my presentation is Friday. Remind me to book a train Friday evening.",
+            "timezone": "America/Phoenix",
+            "decision": {
+              "title": "Visit parents Saturday",
+              "intention": "Visit my parents",
+              "effective_date": "2026-10-17",
+              "evidence_span": {
+                "start": 0,
+                "end": 32,
+                "text": "I'm visiting my parents Saturday"
+              }
+            },
+            "stated_reasons": [
+              {
+                "text": "My presentation is on Friday",
+                "evidence_span": {
+                  "start": 34,
+                  "end": 65,
+                  "text": "since my presentation is Friday"
+                }
+              }
+            ],
+            "assumptions": [
+              {
+                "ref": "a1",
+                "claim": "Work presentation is on Friday, October 16",
+                "valid_from": null,
+                "valid_until": null,
+                "importance": "high",
+                "evidence_span": {
+                  "start": 40,
+                  "end": 65,
+                  "text": "my presentation is Friday"
+                }
+              }
+            ],
+            "commitments": [
+              {
+                "ref": "c1",
+                "action": "Book a train to visit parents",
+                "due_at": "2026-10-17T01:00:00Z",
+                "evidence_span": {
+                  "start": 67,
+                  "end": 107,
+                  "text": "Remind me to book a train Friday evening"
+                }
+              }
+            ],
+            "edges": [
+              {
+                "from_ref": "decision",
+                "relation": "DEPENDS_ON",
+                "to_ref": "a1",
+                "status": "stated",
+                "evidence_span": {
+                  "start": 34,
+                  "end": 65,
+                  "text": "since my presentation is Friday"
+                }
+              },
+              {
+                "from_ref": "c1",
+                "relation": "DEPENDS_ON",
+                "to_ref": "decision",
+                "status": "stated",
+                "evidence_span": {
+                  "start": 67,
+                  "end": 107,
+                  "text": "Remind me to book a train Friday evening"
+                }
+              }
+            ],
+            "time_mentions": [
+              {
+                "text": "Saturday",
+                "resolved": "2026-10-17",
+                "evidence_span": {
+                  "start": 24,
+                  "end": 32,
+                  "text": "Saturday"
+                }
+              },
+              {
+                "text": "Friday",
+                "resolved": "2026-10-16",
+                "evidence_span": {
+                  "start": 59,
+                  "end": 65,
+                  "text": "Friday"
+                }
+              },
+              {
+                "text": "Friday evening",
+                "resolved": "2026-10-16T18:00:00-07:00",
+                "evidence_span": {
+                  "start": 93,
+                  "end": 107,
+                  "text": "Friday evening"
+                }
+              }
+            ],
+            "questions": [],
+            "warnings": [],
+            "confidence": "high",
+            "extraction": {
+              "mode": "deterministic_demo",
+              "model_id": null
+            }
+          },
+          "explicit_confirmation": true,
+          "idempotency_key": "negative-confirm-0001"
+        }
+      },
+      "response": {
+        "status": 201,
+        "schema": "DecisionGraph",
+        "body": {
+          "decision": {
+            "id": "de000000-0000-4000-8000-000000000001",
+            "title": "Visit parents Saturday",
+            "intention": "Visit my parents",
+            "status": "active",
+            "effective_date": "2026-10-17",
+            "current_version": 1,
+            "created_at": "2026-10-12T17:00:00Z",
+            "updated_at": "2026-10-12T17:00:00Z"
+          },
+          "assumptions": [
+            {
+              "id": "a5000000-0000-4000-8000-000000000001",
+              "decision_id": "de000000-0000-4000-8000-000000000001",
+              "claim": "Work presentation is on Friday, October 16",
+              "valid_from": null,
+              "valid_until": null,
+              "state": "active",
+              "importance": "high",
+              "evidence_ids": [
+                "e0000000-0000-4000-8000-000000000001"
+              ]
+            }
+          ],
+          "commitments": [
+            {
+              "id": "c0000000-0000-4000-8000-000000000001",
+              "decision_id": "de000000-0000-4000-8000-000000000001",
+              "action": "Book a train to visit parents",
+              "due_at": "2026-10-17T01:00:00Z",
+              "status": "pending",
+              "external_action": false
+            }
+          ],
+          "evidence": [
+            {
+              "id": "e0000000-0000-4000-8000-000000000000",
+              "source_type": "user_conversation",
+              "source_ref": null,
+              "excerpt": "I'm visiting my parents Saturday",
+              "captured_at": "2026-10-12T17:00:00Z",
+              "claim_span": {
+                "start": 0,
+                "end": 32
+              },
+              "trust_tier": "user_stated",
+              "event_id": null
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000001",
+              "source_type": "user_conversation",
+              "source_ref": null,
+              "excerpt": "since my presentation is Friday",
+              "captured_at": "2026-10-12T17:00:00Z",
+              "claim_span": {
+                "start": 34,
+                "end": 65
+              },
+              "trust_tier": "user_stated",
+              "event_id": null
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000002",
+              "source_type": "user_conversation",
+              "source_ref": null,
+              "excerpt": "Remind me to book a train Friday evening",
+              "captured_at": "2026-10-12T17:00:00Z",
+              "claim_span": {
+                "start": 67,
+                "end": 107
+              },
+              "trust_tier": "user_stated",
+              "event_id": null
+            }
+          ],
+          "edges": [
+            {
+              "id": "ed000000-0000-4000-8000-000000000001",
+              "from_kind": "decision",
+              "from_id": "de000000-0000-4000-8000-000000000001",
+              "relation": "DEPENDS_ON",
+              "to_kind": "assumption",
+              "to_id": "a5000000-0000-4000-8000-000000000001",
+              "status": "stated",
+              "provenance_evidence_id": "e0000000-0000-4000-8000-000000000001"
+            },
+            {
+              "id": "ed000000-0000-4000-8000-000000000002",
+              "from_kind": "commitment",
+              "from_id": "c0000000-0000-4000-8000-000000000001",
+              "relation": "DEPENDS_ON",
+              "to_kind": "decision",
+              "to_id": "de000000-0000-4000-8000-000000000001",
+              "status": "stated",
+              "provenance_evidence_id": "e0000000-0000-4000-8000-000000000002"
+            }
+          ],
+          "open_alert_ids": []
+        }
+      }
+    },
+    {
+      "id": "change",
+      "description": "Dentist appointment moves by an hour.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/events",
+        "schema": "EventRequest",
+        "body": {
+          "source": "mock_calendar",
+          "source_event_id": "cal-evt-dentist-77",
+          "source_version": 2,
+          "event_time": "2026-10-13T17:00:00Z",
+          "excerpt": "Dentist appointment moved from 9:00 to 10:00 on Thursday.",
+          "facts": [
+            {
+              "field": "dentist.appointment.time",
+              "subject": "Dentist appointment",
+              "old": "2026-10-15T09:00:00-07:00",
+              "new": "2026-10-15T10:00:00-07:00"
+            }
+          ],
+          "idempotency_key": "negative-event-0001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "schema": "EventResult",
+        "body": {
+          "event_id": "ee000000-0000-4000-8000-000000000003",
+          "deduplicated": false,
+          "impact": {
+            "candidate_assumption_ids": [],
+            "review_decision_ids": [],
+            "review_commitment_ids": [],
+            "alert_ids": [],
+            "status": "no_impact",
+            "explanation": "No affected commitments.",
+            "evidence_refs": [
+              "e0000000-0000-4000-8000-000000000010"
+            ],
+            "certainty": "none"
+          }
+        }
+      }
+    },
+    {
+      "id": "alerts",
+      "description": "The review queue stays empty.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts?state=open",
+        "schema": null,
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "schema": "AlertList",
+        "body": {
+          "items": []
+        }
+      }
+    }
+  ]
+}

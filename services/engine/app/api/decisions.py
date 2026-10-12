@@ -1,0 +1,77 @@
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Query, Response
+
+from app.api.errors import error_responses, not_implemented
+from app.auth import CurrentPrincipal
+from app.schemas.common import DecisionStatus
+from app.schemas.decision import (
+    ArchiveRequest,
+    DecisionGraph,
+    DecisionList,
+    ReviseRequest,
+    Timeline,
+)
+from app.schemas.proposal import ConfirmDecisionRequest, DecisionProposal, ExtractRequest
+
+router = APIRouter(
+    prefix="/decisions", tags=["decisions"], responses=error_responses(401, 422, 501)
+)
+
+
+@router.post("/extract", responses=error_responses(503))
+def extract_decision(body: ExtractRequest, principal: CurrentPrincipal) -> DecisionProposal:
+    """Draft a decision from user text. Nothing is saved."""
+    raise not_implemented()
+
+
+@router.post("", status_code=201, responses=error_responses(409))
+def confirm_decision(body: ConfirmDecisionRequest, principal: CurrentPrincipal) -> DecisionGraph:
+    """Persist a reviewed proposal. Requires explicit confirmation; replay-safe by key."""
+    raise not_implemented()
+
+
+@router.get("")
+def list_decisions(
+    principal: CurrentPrincipal,
+    status: DecisionStatus | None = None,
+    cursor: str | None = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> DecisionList:
+    raise not_implemented()
+
+
+@router.get("/{decision_id}", responses=error_responses(404))
+def get_decision(decision_id: UUID, principal: CurrentPrincipal) -> DecisionGraph:
+    raise not_implemented()
+
+
+@router.get("/{decision_id}/timeline", responses=error_responses(404))
+def get_timeline(decision_id: UUID, principal: CurrentPrincipal) -> Timeline:
+    """Cited history of the decision, built from stored records only."""
+    raise not_implemented()
+
+
+@router.post("/{decision_id}/revise", responses=error_responses(404, 409))
+def revise_decision(
+    decision_id: UUID, body: ReviseRequest, principal: CurrentPrincipal
+) -> DecisionGraph:
+    """Apply a confirmed patch. 409 `stale_version` when expected_version is not current."""
+    raise not_implemented()
+
+
+@router.post("/{decision_id}/archive", responses=error_responses(404))
+def archive_decision(
+    decision_id: UUID, body: ArchiveRequest, principal: CurrentPrincipal
+) -> DecisionGraph:
+    raise not_implemented()
+
+
+@router.delete("/{decision_id}", status_code=204, responses=error_responses(404))
+def delete_decision(
+    decision_id: UUID,
+    principal: CurrentPrincipal,
+    confirm: Annotated[bool, Query(description="Must be true; deletion is irreversible")],
+) -> Response:
+    raise not_implemented()

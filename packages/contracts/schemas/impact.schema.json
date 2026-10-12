@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dhyey0201/Continuum/packages/contracts/schemas/impact.schema.json",
+  "$defs": {
+    "Certainty": {
+      "enum": [
+        "verified_change",
+        "possible_change",
+        "none"
+      ],
+      "title": "Certainty",
+      "type": "string"
+    },
+    "Impact": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_assumption_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Candidate Assumption Ids",
+          "type": "array"
+        },
+        "review_decision_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Review Decision Ids",
+          "type": "array"
+        },
+        "review_commitment_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Review Commitment Ids",
+          "type": "array"
+        },
+        "alert_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Alert Ids",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "needs_review",
+            "possible_change",
+            "no_impact"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "certainty": {
+          "$ref": "#/$defs/Certainty"
+        }
+      },
+      "required": [
+        "candidate_assumption_ids",
+        "review_decision_ids",
+        "review_commitment_ids",
+        "alert_ids",
+        "status",
+        "explanation",
+        "evidence_refs",
+        "certainty"
+      ],
+      "title": "Impact",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "format": "uuid",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "deduplicated": {
+      "description": "True when this event was already ingested",
+      "title": "Deduplicated",
+      "type": "boolean"
+    },
+    "impact": {
+      "$ref": "#/$defs/Impact"
+    }
+  },
+  "required": [
+    "event_id",
+    "deduplicated",
+    "impact"
+  ],
+  "title": "EventResult",
+  "type": "object"
+}

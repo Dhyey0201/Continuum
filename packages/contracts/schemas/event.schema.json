@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dhyey0201/Continuum/packages/contracts/schemas/event.schema.json",
+  "$defs": {
+    "Fact": {
+      "additionalProperties": false,
+      "description": "One normalized change, e.g. presentation.date 2026-10-16 -> 2026-10-17.",
+      "properties": {
+        "field": {
+          "maxLength": 100,
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "title": "Field",
+          "type": "string"
+        },
+        "subject": {
+          "description": "Human label of the thing that changed",
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Subject",
+          "type": "string"
+        },
+        "old": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Old"
+        },
+        "new": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "New"
+        }
+      },
+      "required": [
+        "field",
+        "subject",
+        "old",
+        "new"
+      ],
+      "title": "Fact",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A change reported by the user or an authorized source. Content is untrusted data.",
+  "properties": {
+    "source": {
+      "enum": [
+        "user_conversation",
+        "mock_calendar"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "source_event_id": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Source Event Id",
+      "type": "string"
+    },
+    "source_version": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Source Version",
+      "type": "integer"
+    },
+    "event_time": {
+      "format": "date-time",
+      "title": "Event Time",
+      "type": "string"
+    },
+    "excerpt": {
+      "description": "Verbatim statement or event text used as evidence",
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Excerpt",
+      "type": "string"
+    },
+    "facts": {
+      "items": {
+        "$ref": "#/$defs/Fact"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Facts",
+      "type": "array"
+    },
+    "idempotency_key": {
+      "maxLength": 128,
+      "minLength": 8,
+      "pattern": "^[A-Za-z0-9_.:-]+$",
+      "title": "Idempotency Key",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source",
+    "source_event_id",
+    "event_time",
+    "excerpt",
+    "facts",
+    "idempotency_key"
+  ],
+  "title": "EventRequest",
+  "type": "object"
+}

@@ -38,6 +38,13 @@ make dev                      # http://localhost:8000
 make test
 ```
 
+The integration tests need PostgreSQL with migrations applied; without it they are skipped.
+
+## API contracts
+
+[`packages/contracts`](packages/contracts) holds the OpenAPI spec, JSON Schemas and scenario
+fixtures. They are generated from the engine models with `make contracts`.
+
 ## Configuration
 
 See [`.env.example`](.env.example). Notable flags:
