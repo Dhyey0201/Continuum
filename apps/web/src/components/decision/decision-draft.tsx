@@ -1,5 +1,6 @@
 import { AssumptionList } from "@/components/decision/assumption-list";
 import { EvidenceExcerpt } from "@/components/decision/evidence-excerpt";
+import { demoSourceLabel } from "@/lib/api/engine";
 import type { components } from "@/lib/api/schema";
 
 type DecisionProposal = components["schemas"]["DecisionProposal"];
@@ -36,6 +37,7 @@ export function DecisionDraft({
   const commitments = proposal.commitments ?? [];
   const questions = proposal.questions ?? [];
   const warnings = proposal.warnings ?? [];
+  const sourceLabel = demoSourceLabel(demoSource);
 
   return (
     <section
@@ -47,12 +49,12 @@ export function DecisionDraft({
           Review the draft
         </h2>
         <div className="flex items-center gap-2">
-          {demoSource ? (
+          {sourceLabel ? (
             <span
-              title="This draft came from a scripted demo scenario, not a live extraction call."
+              title="This didn't come straight from the engine's live extraction."
               className="rounded-sm bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"
             >
-              Demo data · {demoSource.replace(/^fixture:/, "")}
+              {sourceLabel}
             </span>
           ) : null}
           <span className="rounded-sm bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
