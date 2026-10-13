@@ -3,6 +3,22 @@ import logging
 from contextvars import ContextVar
 from datetime import UTC, datetime
 
+# Structured `extra=` fields copied into the JSON line. None of them may carry user text.
+LOG_FIELDS = (
+    "method",
+    "path",
+    "status",
+    "elapsed_ms",
+    "mode",
+    "model_id",
+    "stop_reason",
+    "input_tokens",
+    "output_tokens",
+    "validation_status",
+    "attempts",
+    "reason",
+)
+
 request_id_var: ContextVar[str | None] = ContextVar("request_id", default=None)
 
 
@@ -15,7 +31,7 @@ class JsonFormatter(logging.Formatter):
             "msg": record.getMessage(),
             "request_id": request_id_var.get(),
         }
-        for key in ("method", "path", "status", "elapsed_ms"):
+        for key in LOG_FIELDS:
             if hasattr(record, key):
                 payload[key] = getattr(record, key)
         if record.exc_info:

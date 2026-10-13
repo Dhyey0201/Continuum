@@ -54,9 +54,39 @@ See [`.env.example`](.env.example). Notable flags:
 | `APP_ENV` | `development`, `test` or `production` |
 | `DEMO_MODE` | Enables demo-only helpers. Refused when `APP_ENV=production`. |
 | `BEDROCK_ENABLED` | When `false`, no Amazon Bedrock calls are made. |
+| `BEDROCK_MODEL_ID` | Model or inference-profile ID enabled in your account and region. |
+| `BEDROCK_TIMEOUT_SECONDS` | Read timeout per Bedrock call (default 20). |
+| `BEDROCK_MAX_CONCURRENCY` | Concurrent Bedrock calls per process (default 4); extra calls get 503. |
 | `API_ALLOWED_ORIGINS` | Comma-separated CORS allowlist for the web client. |
 
 Never commit `.env` or real credentials.
+
+## Decision extraction (Amazon Bedrock)
+
+`POST /api/v1/decisions/extract` drafts a decision from the user's text. Nothing is saved; the
+user confirms it separately.
+
+- **Bedrock mode** (`BEDROCK_ENABLED=true`): one Converse API call that must answer through a
+  single tool whose input schema mirrors the proposal. Invalid output is retried once with the
+  validation error; a second failure returns `503 extraction_invalid`.
+- **Grounding** happens in code, not in the model: every quote must be found in the user's text
+  and becomes a character-offset evidence span; reasons without a real quote are dropped;
+  dates are kept only if a quoted time mention resolves to that day. Anything removed is listed
+  in `warnings` and lowers `confidence`.
+- **Demo mode** (`DEMO_MODE=true` or `APP_ENV=test`): the scripted demo sentences return the
+  fixture proposals, labelled `extraction.mode = "deterministic_demo"`. When Bedrock is enabled
+  but unavailable, demo mode falls back to the script with a visible warning. Other text, or
+  any outage outside demo mode, returns `503 extraction_unavailable`.
+- Each call stores an `extraction_run` row: mode, model ID, SHA-256 of the input, validation
+  status, latency and token counts. The raw text is not stored or logged.
+
+Prerequisites for a live call: model access granted in the Bedrock console for your region,
+AWS credentials in the standard chain (`AWS_PROFILE` locally, or `AWS_ACCESS_KEY_ID` /
+`AWS_SECRET_ACCESS_KEY` in `.env` for Docker) with `bedrock:InvokeModel` on that model, then:
+
+```bash
+make bedrock-smoke   # one live extraction of the synthetic demo sentence, sanitized trace
+```
 
 ## License
 
