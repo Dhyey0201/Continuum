@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { DecisionDraft } from "@/components/decision/decision-draft";
-import { confirmDecision, EngineApiError, extractDecision } from "@/lib/api/engine";
+import { confirmDecision, demoSourceLabel, EngineApiError, extractDecision } from "@/lib/api/engine";
 import type { components } from "@/lib/api/schema";
 
 type DecisionProposal = components["schemas"]["DecisionProposal"];
@@ -26,6 +26,7 @@ export function CaptureFlow({ sampleScenarios }: { sampleScenarios: string[] }) 
   const [extractError, setExtractError] = useState<string | null>(null);
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [savedGraph, setSavedGraph] = useState<DecisionGraph | null>(null);
+  const [savedSource, setSavedSource] = useState<string | null>(null);
 
   async function draft(text: string) {
     if (!text.trim()) return;
@@ -60,6 +61,8 @@ export function CaptureFlow({ sampleScenarios }: { sampleScenarios: string[] }) 
     setProposal(null);
     setDemoSource(null);
     setConfirmError(null);
+    setSavedGraph(null);
+    setSavedSource(null);
     setInputText("");
     setStatus("idle");
   }
@@ -97,8 +100,9 @@ export function CaptureFlow({ sampleScenarios }: { sampleScenarios: string[] }) 
     try {
       const idempotencyKey =
         typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `confirm-${Date.now()}`;
-      const { body } = await confirmDecision(proposal, idempotencyKey);
+      const { body, demoSource: source } = await confirmDecision(proposal, idempotencyKey);
       setSavedGraph(body);
+      setSavedSource(source);
       setStatus("confirmed");
     } catch (error) {
       setConfirmError(
@@ -183,14 +187,25 @@ export function CaptureFlow({ sampleScenarios }: { sampleScenarios: string[] }) 
           role="status"
           className="rounded-lg border border-teal-300 bg-teal-50 p-6"
         >
-          <p className="text-sm font-semibold text-teal-900">Decision saved.</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-teal-900">Decision saved.</p>
+            {demoSourceLabel(savedSource) ? (
+              <span className="rounded-sm bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                {demoSourceLabel(savedSource)}
+              </span>
+            ) : null}
+          </div>
           <p className="mt-1 text-sm text-teal-800">
             &ldquo;{savedGraph.decision.title}&rdquo; — version {savedGraph.decision.current_version},
             status {savedGraph.decision.status}.
           </p>
           <p className="mt-2 text-xs text-teal-700">
-            The decision library and graph pages will show this once the engine persists it for
-            real; for now this confirmation came straight from the save response above.
+            {savedSource
+              ? "The engine doesn't persist decisions yet, so this isn't stored anywhere — " +
+                "refresh and it's gone. The decision library and graph pages will show it for " +
+                "real once the engine implements saving."
+              : "Saved by the engine. The decision library and graph pages will show it once " +
+                "they're wired up to read from it."}
           </p>
           <button
             type="button"

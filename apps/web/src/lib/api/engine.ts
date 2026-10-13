@@ -19,9 +19,17 @@ export class EngineApiError extends Error {
   }
 }
 
-/** Non-null when the response came from a packages/contracts fixture, not the real engine. */
+/** Non-null when the response didn't come from the real engine. See engine-proxy.ts. */
 function readDemoSource(response: Response): string | null {
   return response.headers.get(DEMO_SOURCE_HEADER);
+}
+
+/** A short, honest label for the demoSource value, or null if this really came from the engine. */
+export function demoSourceLabel(source: string | null): string | null {
+  if (!source) return null;
+  if (source.startsWith("fixture:")) return `Demo data · ${source.slice("fixture:".length)}`;
+  if (source === "local:not-persisted") return "Not saved — the engine doesn't persist decisions yet";
+  return `Demo data · ${source}`;
 }
 
 async function parseOrThrow<T>(response: Response): Promise<{ body: T; demoSource: string | null }> {
