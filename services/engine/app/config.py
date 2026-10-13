@@ -3,12 +3,13 @@ from pathlib import Path
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 # Repo-root .env when running locally; Docker Compose injects variables directly.
 REPO_ROOT_ENV = Path(__file__).resolve().parents[3] / ".env"
 PLACEHOLDER_SECRET = "REPLACE_WITH_GENERATED_SECRET"  # noqa: S105 — sentinel, not a secret
+PLACEHOLDER_MODEL_ID = "SET_TO_ACTUALLY_ENABLED_MODEL_ID"
 
 
 class Settings(BaseSettings):
@@ -25,6 +26,8 @@ class Settings(BaseSettings):
     aws_region: str = "us-west-2"
     bedrock_model_id: str | None = None
     bedrock_enabled: bool = False
+    bedrock_timeout_seconds: float = Field(default=20.0, gt=0, le=60)
+    bedrock_max_concurrency: int = Field(default=4, ge=1, le=16)
     log_level: str = "INFO"
 
     @field_validator("api_allowed_origins", mode="before")
@@ -41,7 +44,7 @@ class Settings(BaseSettings):
                 raise ValueError("DEMO_MODE must not be enabled when APP_ENV=production")
             if self.demo_api_token == PLACEHOLDER_SECRET:
                 raise ValueError("DEMO_API_TOKEN must be set to a generated secret in production")
-        if self.bedrock_enabled and not self.bedrock_model_id:
+        if self.bedrock_enabled and self.bedrock_model_id in (None, "", PLACEHOLDER_MODEL_ID):
             raise ValueError("BEDROCK_MODEL_ID is required when BEDROCK_ENABLED=true")
         return self
 

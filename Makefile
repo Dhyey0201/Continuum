@@ -2,7 +2,7 @@ ENGINE := services/engine
 VENV := $(ENGINE)/.venv
 PY := $(VENV)/bin/python
 
-.PHONY: help up down logs install dev migrate test lint format contracts
+.PHONY: help up down logs install dev migrate test lint format contracts bedrock-smoke
 
 help:
 	@echo "up       Start db + engine with Docker Compose"
@@ -15,6 +15,7 @@ help:
 	@echo "lint     Ruff lint + format check"
 	@echo "format   Apply Ruff formatting"
 	@echo "contracts Regenerate packages/contracts from engine models"
+	@echo "bedrock-smoke One live Bedrock extraction with a sanitized trace"
 
 up:
 	docker compose up --build -d
@@ -51,3 +52,6 @@ format:
 
 contracts:
 	$(PY) scripts/export_contracts.py
+
+bedrock-smoke:
+	$(PY) scripts/bedrock_smoke.py

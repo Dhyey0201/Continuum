@@ -1,10 +1,12 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Response
+from fastapi import APIRouter, Depends, Query, Response
 
-from app.api.errors import error_responses, not_implemented
+from app.api.errors import ApiError, error_responses, not_implemented
 from app.auth import CurrentPrincipal
+from app.config import Settings, get_settings
+from app.db import DbSession
 from app.schemas.common import DecisionStatus
 from app.schemas.decision import (
     ArchiveRequest,
@@ -14,16 +16,31 @@ from app.schemas.decision import (
     Timeline,
 )
 from app.schemas.proposal import ConfirmDecisionRequest, DecisionProposal, ExtractRequest
+from app.services.extraction import ExtractionError, ExtractionService, build_extraction_service
 
 router = APIRouter(
     prefix="/decisions", tags=["decisions"], responses=error_responses(401, 422, 501)
 )
 
 
+def get_extraction_service(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> ExtractionService:
+    return build_extraction_service(settings)
+
+
 @router.post("/extract", responses=error_responses(503))
-def extract_decision(body: ExtractRequest, principal: CurrentPrincipal) -> DecisionProposal:
+def extract_decision(
+    body: ExtractRequest,
+    principal: CurrentPrincipal,
+    session: DbSession,
+    service: Annotated[ExtractionService, Depends(get_extraction_service)],
+) -> DecisionProposal:
     """Draft a decision from user text. Nothing is saved."""
-    raise not_implemented()
+    try:
+        return service.extract(session, principal.owner_id, body)
+    except ExtractionError as exc:
+        raise ApiError(exc.status, exc.code, exc.message) from exc
 
 
 @router.post("", status_code=201, responses=error_responses(409))
