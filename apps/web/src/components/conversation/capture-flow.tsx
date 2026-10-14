@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { DecisionDraft } from "@/components/decision/decision-draft";
 import { confirmDecision, demoSourceLabel, EngineApiError, extractDecision } from "@/lib/api/engine";
 import type { components } from "@/lib/api/schema";
@@ -201,19 +202,31 @@ export function CaptureFlow({ sampleScenarios }: { sampleScenarios: string[] }) 
           </p>
           <p className="mt-2 text-xs text-teal-700">
             {savedSource
-              ? "The engine doesn't persist decisions yet, so this isn't stored anywhere — " +
-                "refresh and it's gone. The decision library and graph pages will show it for " +
-                "real once the engine implements saving."
-              : "Saved by the engine. The decision library and graph pages will show it once " +
-                "they're wired up to read from it."}
+              ? "Not stored anywhere — refresh and it's gone. The decision library and graph " +
+                "pages will show it for real once the engine persists this path."
+              : "Saved by the engine. View it in your decision library or the dependency graph."}
           </p>
-          <button
-            type="button"
-            onClick={handleDiscard}
-            className="mt-4 rounded-md bg-teal-900 px-4 py-2 text-sm font-medium text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
-          >
-            Capture another decision
-          </button>
+          <div className="mt-4 flex items-center gap-3">
+            {!savedSource ? (
+              <Link
+                href={`/decisions/${savedGraph.decision.id}`}
+                className="rounded-md bg-teal-900 px-4 py-2 text-sm font-medium text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+              >
+                View decision
+              </Link>
+            ) : null}
+            <button
+              type="button"
+              onClick={handleDiscard}
+              className={
+                savedSource
+                  ? "rounded-md bg-teal-900 px-4 py-2 text-sm font-medium text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                  : "rounded-md px-4 py-2 text-sm font-medium text-teal-900 hover:bg-teal-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+              }
+            >
+              Capture another decision
+            </button>
+          </div>
         </section>
       ) : null}
 

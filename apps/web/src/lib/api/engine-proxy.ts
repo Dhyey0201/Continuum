@@ -35,3 +35,25 @@ export async function callEngine(path: string, init: RequestInit): Promise<Engin
   if (!response.ok) return { kind: "error", status: response.status, body };
   return { kind: "ok", status: response.status, body };
 }
+
+type ErrorBody = { error?: { message?: string } };
+
+/** For Server Component pages: unwrap a GET outcome into data or a short, honest error message. */
+export function unwrapEngineOutcome<T>(
+  outcome: EngineOutcome,
+): { data: T; error?: undefined } | { data?: undefined; error: { title: string; body: string } } {
+  if (outcome.kind === "ok") return { data: outcome.body as T };
+  if (outcome.kind === "error") {
+    const message = (outcome.body as ErrorBody | null)?.error?.message;
+    return { error: { title: "Couldn't load this.", body: message ?? "The engine returned an error." } };
+  }
+  if (outcome.kind === "not_implemented") {
+    return { error: { title: "Not implemented yet.", body: "The engine doesn't support this yet." } };
+  }
+  return {
+    error: {
+      title: "Couldn't reach the engine.",
+      body: "Make sure services/engine is running, then refresh.",
+    },
+  };
+}
