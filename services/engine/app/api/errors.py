@@ -7,6 +7,7 @@ from starlette.exceptions import HTTPException
 
 from app.logging import request_id_var
 from app.schemas.common import ErrorEnvelope
+from app.services.errors import ServiceError
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +49,10 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def _api(_: Request, exc: ApiError) -> JSONResponse:
         return error_response(exc.status, exc.code, exc.message, exc.headers)
+
+    @app.exception_handler(ServiceError)
+    async def _service(_: Request, exc: ServiceError) -> JSONResponse:
+        return error_response(exc.status, exc.code, exc.message)
 
     @app.exception_handler(HTTPException)
     async def _http(_: Request, exc: HTTPException) -> JSONResponse:

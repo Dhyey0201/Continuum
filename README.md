@@ -4,7 +4,7 @@
 commitments, assumptions, evidence and dependencies, notices when new information invalidates an
 earlier assumption, and lets the user safely revisit the affected plan.
 
-> Status: early scaffold (Day 1). The web client is an **Alexa+-style simulation**, not a deployed
+> Status: in development (decision capture, graph and change events work; review alerts next). The web client is an **Alexa+-style simulation**, not a deployed
 > Alexa+ skill or device integration.
 
 ## Repository layout
@@ -60,6 +60,28 @@ See [`.env.example`](.env.example). Notable flags:
 | `API_ALLOWED_ORIGINS` | Comma-separated CORS allowlist for the web client. |
 
 Never commit `.env` or real credentials.
+
+## Decision graph and change events
+
+- `POST /api/v1/decisions` saves a reviewed proposal only with `explicit_confirmation: true`.
+  Each distinct user quote becomes an evidence record; decisions, assumptions, commitments and
+  stated edges link to the quote that supports them. Replays with the same `idempotency_key`
+  return the original response; the same key with a different body is `409`.
+- `GET /api/v1/decisions`, `GET /api/v1/decisions/{id}` and `GET /api/v1/graph` read only the
+  caller's rows. Another owner's IDs return `404`, never their data.
+- `POST /api/v1/events` stores the event and its excerpt as evidence, then matches each fact
+  to assumptions: a distinctive word of the fact's subject must appear in the claim. A date
+  move away from a day the user's own quote named is a `verified_change`; any other match is a
+  `possible_change`. The impact walks the graph from those assumptions:
+  `A DEPENDS_ON B` / `A REQUIRES B` reach A when B changes, `A MOTIVATES B` / `A AFFECTS B`
+  reach B when A changes. Suggested edges are ignored, and the walk is capped at depth 4 and
+  100 nodes. Re-delivery of the same source event, under any key, returns the original
+  result with `deduplicated: true`.
+- Review alerts and assumption state changes are not created yet (`alert_ids` is empty).
+
+Demo data: `make seed SCENARIO=family-trip` (or `POST /api/v1/demo/reset` with `X-Demo-Key`
+in `DEMO_MODE`) replaces the demo owner's data with the scenario's confirmed decision, using
+the same IDs as `packages/contracts/fixtures`.
 
 ## Decision extraction (Amazon Bedrock)
 

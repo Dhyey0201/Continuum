@@ -149,6 +149,9 @@ class Assumption(Base):
     importance: Mapped[Importance] = mapped_column(
         _enum(Importance, "importance"), default=Importance.MEDIUM
     )
+    # ISO days named by the user's quote for this assumption (from grounded time mentions).
+    # Lets event ingestion verify a date change deterministically instead of parsing prose.
+    anchor_dates: Mapped[list[str]] = mapped_column(JsonB, default=list, server_default="[]")
     created_at: Mapped[datetime] = _created()
     updated_at: Mapped[datetime] = _updated()
     deleted_at: Mapped[datetime | None] = _deleted()
