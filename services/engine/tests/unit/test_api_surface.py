@@ -32,7 +32,7 @@ def test_placeholder_token_is_never_accepted(client: TestClient) -> None:
 
 
 def test_authorized_stub_is_501_envelope(client: TestClient, auth_headers: dict) -> None:
-    response = client.get("/api/v1/decisions", headers=auth_headers)
+    response = client.get("/api/v1/alerts", headers=auth_headers)
     assert response.status_code == 501
     assert response.json()["error"]["code"] == "not_implemented"
 
@@ -58,4 +58,4 @@ def test_demo_reset_requires_key(client: TestClient, settings: Settings) -> None
     wrong = client.post("/api/v1/demo/reset", json=body, headers={"X-Demo-Key": "guess"})
     assert wrong.status_code == 403
     ok = client.post("/api/v1/demo/reset", json=body, headers={"X-Demo-Key": "local-demo-key"})
-    assert ok.status_code == 501
+    assert ok.status_code == 204

@@ -1,8 +1,9 @@
 ENGINE := services/engine
 VENV := $(ENGINE)/.venv
 PY := $(VENV)/bin/python
+SCENARIO ?= family-trip
 
-.PHONY: help up down logs install dev migrate test lint format contracts bedrock-smoke
+.PHONY: help up down logs install dev migrate test lint format contracts bedrock-smoke seed
 
 help:
 	@echo "up       Start db + engine with Docker Compose"
@@ -16,6 +17,7 @@ help:
 	@echo "format   Apply Ruff formatting"
 	@echo "contracts Regenerate packages/contracts from engine models"
 	@echo "bedrock-smoke One live Bedrock extraction with a sanitized trace"
+	@echo "seed     Reset demo data to a scenario (SCENARIO=family-trip|study-deadline|negative-unrelated-event)"
 
 up:
 	docker compose up --build -d
@@ -55,3 +57,10 @@ contracts:
 
 bedrock-smoke:
 	$(PY) scripts/bedrock_smoke.py
+
+seed:
+	@if docker compose ps --status running engine 2>/dev/null | grep -q engine; then \
+		docker compose exec engine python -m app.seed $(SCENARIO); \
+	else \
+		cd $(ENGINE) && .venv/bin/python -m app.seed $(SCENARIO); \
+	fi

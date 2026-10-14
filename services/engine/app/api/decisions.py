@@ -16,6 +16,7 @@ from app.schemas.decision import (
     Timeline,
 )
 from app.schemas.proposal import ConfirmDecisionRequest, DecisionProposal, ExtractRequest
+from app.services import decision_service
 from app.services.extraction import ExtractionError, ExtractionService, build_extraction_service
 
 router = APIRouter(
@@ -44,24 +45,31 @@ def extract_decision(
 
 
 @router.post("", status_code=201, responses=error_responses(409))
-def confirm_decision(body: ConfirmDecisionRequest, principal: CurrentPrincipal) -> DecisionGraph:
+def confirm_decision(
+    body: ConfirmDecisionRequest, principal: CurrentPrincipal, session: DbSession
+) -> DecisionGraph:
     """Persist a reviewed proposal. Requires explicit confirmation; replay-safe by key."""
-    raise not_implemented()
+    return decision_service.confirm_decision(session, principal.owner_id, body)
 
 
 @router.get("")
 def list_decisions(
     principal: CurrentPrincipal,
+    session: DbSession,
     status: DecisionStatus | None = None,
     cursor: str | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> DecisionList:
-    raise not_implemented()
+    return decision_service.list_decisions(
+        session, principal.owner_id, status=status, cursor=cursor, limit=limit
+    )
 
 
 @router.get("/{decision_id}", responses=error_responses(404))
-def get_decision(decision_id: UUID, principal: CurrentPrincipal) -> DecisionGraph:
-    raise not_implemented()
+def get_decision(
+    decision_id: UUID, principal: CurrentPrincipal, session: DbSession
+) -> DecisionGraph:
+    return decision_service.get_decision_graph(session, principal.owner_id, decision_id)
 
 
 @router.get("/{decision_id}/timeline", responses=error_responses(404))
