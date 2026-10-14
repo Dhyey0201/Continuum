@@ -1,5 +1,12 @@
+import Link from "next/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { DependencyGraph } from "@/components/graph/dependency-graph";
+import { callEngine, unwrapEngineOutcome } from "@/lib/api/engine-proxy";
+import type { components } from "@/lib/api/schema";
+
+type Graph = components["schemas"]["Graph"];
 
 const LEGEND = [
   { label: "Decision", swatchClassName: "bg-teal-600" },
@@ -8,7 +15,18 @@ const LEGEND = [
   { label: "Evidence", swatchClassName: "bg-slate-400" },
 ];
 
-export default function GraphPage() {
+export default async function GraphPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ decision_id?: string }>;
+}) {
+  const { decision_id } = await searchParams;
+  const path = decision_id
+    ? `/api/v1/graph?decision_id=${encodeURIComponent(decision_id)}`
+    : "/api/v1/graph";
+  const outcome = await callEngine(path, { method: "GET" });
+  const { data: graph, error } = unwrapEngineOutcome<Graph>(outcome);
+
   return (
     <div>
       <PageHeader
@@ -28,10 +46,25 @@ export default function GraphPage() {
         ))}
       </ul>
 
-      <EmptyState
-        title="The graph will appear here once you have at least one decision."
-        body="Each node will be keyboard navigable, with a textual list of edges available as an alternative to the visual map."
-      />
+      {decision_id ? (
+        <p className="mb-4 text-sm text-slate-600">
+          Showing one decision.{" "}
+          <Link href="/graph" className="text-teal-700 hover:underline">
+            View the full graph
+          </Link>
+        </p>
+      ) : null}
+
+      {error ? (
+        <ErrorState title={error.title} body={error.body} />
+      ) : graph.nodes.length === 0 ? (
+        <EmptyState
+          title="The graph will appear here once you have at least one decision."
+          body="Each node will be keyboard navigable, with a textual list of edges available as an alternative to the visual map."
+        />
+      ) : (
+        <DependencyGraph graph={graph} />
+      )}
     </div>
   );
 }
