@@ -4,7 +4,7 @@
 commitments, assumptions, evidence and dependencies, notices when new information invalidates an
 earlier assumption, and lets the user safely revisit the affected plan.
 
-> Status: in development (decision capture, graph and change events work; review alerts next). The web client is an **Alexa+-style simulation**, not a deployed
+> Status: in development (decision capture, change events, review alerts and versioned revisions work; MCP server next). The web client is an **Alexa+-style simulation**, not a deployed
 > Alexa+ skill or device integration.
 
 ## Repository layout
@@ -77,11 +77,46 @@ Never commit `.env` or real credentials.
   reach B when A changes. Suggested edges are ignored, and the walk is capped at depth 4 and
   100 nodes. Re-delivery of the same source event, under any key, returns the original
   result with `deduplicated: true`.
-- Review alerts and assumption state changes are not created yet (`alert_ids` is empty).
 
 Demo data: `make seed SCENARIO=family-trip` (or `POST /api/v1/demo/reset` with `X-Demo-Key`
 in `DEMO_MODE`) replaces the demo owner's data with the scenario's confirmed decision, using
 the same IDs as `packages/contracts/fixtures`.
+
+## Reviews and revisions
+
+What a matched change does (the contradiction policy, deterministic and template-explained):
+
+- **Verified date change that breaks the plan's order** (the presentation moves onto or past
+  the Saturday visit): the assumption becomes `challenged`, each dependent decision becomes
+  `needs_review`, and one review alert opens per decision, citing the user's original quote
+  and the new evidence.
+- **Verified date change that keeps the order** (the presentation moves to Thursday): stored
+  as evidence, no alert.
+- **Possible change** (a status such as "tentative", or an unquoted date): an alert that says
+  "Possible change — please confirm"; no state changes. An event dated before the user's own
+  statement is never more than a possible change.
+- **Change back to the quoted day**: closes the alerts it caused and restores the assumption.
+- One open alert per decision, assumption and change, however many sources report it.
+
+Endpoints:
+
+- `GET /api/v1/alerts?state=open` lists review cards, newest first.
+- `POST /api/v1/alerts/{id}/dismiss` closes an open alert with the user's reason (kept for
+  audit; the event is never deleted). The assumption is restored and the decision leaves
+  `needs_review` when nothing else is open.
+- `POST /api/v1/decisions/{id}/revise` applies a confirmed patch as a new version. It needs
+  `expected_version` equal to the current version, or returns `409 stale_version`; replays
+  with the same key return the original. The user's `reason` is stored as `user_confirmation`
+  evidence and cited by any new commitment, so new commitments require a reason. Open alerts
+  on the decision are resolved by the revision; assumptions the patch did not touch keep
+  their state.
+- `GET /api/v1/decisions/{id}/timeline` rebuilds the history (created, new evidence, alerts
+  opened/dismissed/resolved, revisions with diffs, archive) from stored rows only.
+- `POST /api/v1/decisions/{id}/archive` archives as a new version and closes open alerts;
+  archived decisions no longer match events and cannot be revised.
+- `DELETE /api/v1/decisions/{id}?confirm=true` irreversibly deletes the decision, its nodes,
+  edges, alerts, revisions, saved proposals, stored responses, and the user's quotes nothing
+  else cites. Events stay; their stored results are scrubbed of the deleted decision.
 
 ## Decision extraction (Amazon Bedrock)
 

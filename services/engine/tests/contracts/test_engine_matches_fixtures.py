@@ -1,7 +1,9 @@
 """The real engine, run against the scenario fixtures, returns what the fixtures promise.
 
-Covers what exists so far: confirm, list, get and event impact (node ids, status, certainty).
-Review alerts and revisions are added by later work; their fixture steps are not run yet.
+Seeded state must match exactly. Later steps create rows with fresh IDs and timestamps,
+and their prose (alert reasons, timeline summaries) is the engine's own template rather
+than the fixture's hand-written copy, so those steps are compared after normalizing IDs by
+first appearance and blanking timestamps and prose.
 """
 
 import json
@@ -15,8 +17,9 @@ from app.config import Settings, get_settings
 from app.contracts_export import CONTRACTS_DIR
 
 DEMO_KEY = "fixture-demo-key"
-UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
-TIMESTAMPS = {"created_at", "updated_at", "captured_at"}
+UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+TIMESTAMPS = {"created_at", "updated_at", "captured_at", "at"}
+PROSE = {"reason", "explanation", "summary"}
 
 
 def _fixture(name: str) -> dict[str, dict]:
@@ -34,7 +37,7 @@ def _call(client: TestClient, step: dict, headers: dict) -> Any:
 
 
 def _normalize(value: Any, ids: dict[str, str] | None = None, key: str = "") -> Any:
-    """Rename UUIDs by first appearance and blank server timestamps, for shape comparison."""
+    """Rename UUIDs by first appearance and blank timestamps and prose, for shape comparison."""
     ids = {} if ids is None else ids
     if isinstance(value, dict):
         return {k: _normalize(v, ids, k) for k, v in value.items()}
@@ -42,8 +45,11 @@ def _normalize(value: Any, ids: dict[str, str] | None = None, key: str = "") -> 
         return [_normalize(v, ids, key) for v in value]
     if key in TIMESTAMPS:
         return "<ts>"
-    if isinstance(value, str) and UUID_RE.match(value):
-        return ids.setdefault(value, f"<id{len(ids)}>")
+    if key in PROSE:
+        return "<text>"
+    if isinstance(value, str):
+        # Also inside strings such as "commitments[<id>].due_at" or "evidence:<id>:<id>".
+        return UUID_RE.sub(lambda m: ids.setdefault(m[0], f"<id{len(ids)}>"), value)
     return value
 
 
@@ -116,7 +122,7 @@ def test_change_event_impacts_the_fixture_nodes(
     ):
         assert impact[field] == expected[field], field
     assert impact["evidence_refs"][:-1] == expected["evidence_refs"][:-1]
-    assert impact["alert_ids"] == []  # alert creation is not implemented yet
+    assert len(impact["alert_ids"]) == len(expected["alert_ids"])
     if scenario == "negative-unrelated-event":
         assert impact["explanation"] == expected["explanation"]
 
@@ -151,3 +157,53 @@ def test_event_evidence_is_linked_to_the_matched_assumption(
     assert {k: v for k, v in new.items() if k not in {"id", "event_id"}} == {
         k: v for k, v in fixture_new.items() if k not in {"id", "event_id"}
     }
+
+
+def _journey(client: TestClient, headers: dict, scenario: str, step_ids: list[str]) -> None:
+    """Run fixture steps in order; each response must match the fixture's after normalizing.
+
+    One ID map spans the whole journey, so an ID must refer to the same thing in every step.
+    """
+    steps = _fixture(scenario)
+    got_ids: dict[str, str] = {}
+    want_ids: dict[str, str] = {}
+    for step_id in step_ids:
+        step = steps[step_id]
+        request = step["request"]
+        path = request["path"]
+        for fixture_id, real_id in _aliases(got_ids, want_ids).items():
+            path = path.replace(fixture_id, real_id)
+        response = client.request(
+            request["method"], path, json=request.get("body"), headers=headers
+        )
+        assert response.status_code == step["response"]["status"], (step_id, response.text)
+        got = _normalize(response.json(), got_ids)
+        want = _normalize(step["response"]["body"], want_ids)
+        assert got == want, step_id
+
+
+def _aliases(got_ids: dict[str, str], want_ids: dict[str, str]) -> dict[str, str]:
+    """Fixture ID -> real ID, paired by order of first appearance."""
+    real = {alias: uuid for uuid, alias in got_ids.items()}
+    return {uuid: real[alias] for uuid, alias in want_ids.items() if alias in real}
+
+
+FAMILY_JOURNEY = [
+    "list-before", "change", "change-replay", "alerts", "decision-needs-review", "revise",
+    "timeline", "graph", "alerts-after",
+]  # fmt: skip
+
+
+def test_family_trip_journey_matches_fixture(demo: TestClient, auth_headers: dict) -> None:
+    _reset(demo, "family-trip")
+    _journey(demo, auth_headers, "family-trip", FAMILY_JOURNEY)
+
+
+def test_study_deadline_journey_matches_fixture(demo: TestClient, auth_headers: dict) -> None:
+    _reset(demo, "study-deadline")
+    _journey(demo, auth_headers, "study-deadline", ["change", "alerts", "dismiss"])
+
+
+def test_negative_event_raises_no_alert(demo: TestClient, auth_headers: dict) -> None:
+    _reset(demo, "negative-unrelated-event")
+    _journey(demo, auth_headers, "negative-unrelated-event", ["change", "alerts"])

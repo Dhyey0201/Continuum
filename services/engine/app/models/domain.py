@@ -280,6 +280,12 @@ class ReviewAlert(Base):
         ForeignKey("decision.id", ondelete="CASCADE"), index=True
     )
     event_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("event.id", ondelete="CASCADE"))
+    # The assumption the event contradicted; closing the alert may restore it.
+    assumption_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("assumption.id", ondelete="CASCADE"), index=True
+    )
+    # [{"kind", "id"}] in impact order; labels are read from the live rows.
+    impacted: Mapped[list[dict[str, str]]] = mapped_column(JsonB, default=list, server_default="[]")
     state: Mapped[AlertState] = mapped_column(
         _enum(AlertState, "alert_state"), default=AlertState.OPEN, index=True
     )
@@ -290,6 +296,10 @@ class ReviewAlert(Base):
     new_evidence_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("evidence.id"))
     dedupe_key: Mapped[str] = mapped_column(String(200))
     dismiss_reason: Mapped[str | None] = mapped_column(String(500))
+    # How a non-open alert was closed: when, by which evidence, and a templated note.
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    resolution_evidence_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("evidence.id"))
+    resolution_note: Mapped[str | None] = mapped_column(String(200))
     created_at: Mapped[datetime] = _created()
     updated_at: Mapped[datetime] = _updated()
 

@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 from app.schemas.common import NodeKind
 
-IdKind = NodeKind | str  # node kinds plus "edge", "event"
+IdKind = NodeKind | str  # node kinds plus "edge", "event", "alert", "revision"
 
 
 class IdFactory:
@@ -30,6 +30,7 @@ class SequentialIds(IdFactory):
         "edge": "ed",
         "event": "ee",
         "alert": "a1",
+        "revision": "f0",
     }
 
     def __init__(self, start: dict[IdKind, int]) -> None:
