@@ -3,7 +3,7 @@ import uuid
 from app.models import Assumption
 from app.schemas.common import Certainty
 from app.schemas.event import Fact
-from app.services.event_ingest import match_facts, terms
+from app.services.event_matching import match_facts, terms
 
 
 def assumption(claim: str, anchors: list[str] | None = None) -> Assumption:

@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.models import (
     AppUser,
+    Assumption,
     Commitment,
     Decision,
     Edge,
@@ -141,10 +142,14 @@ def test_only_one_open_alert_per_dedupe_key(session: Session, owner: AppUser) ->
     decision = _decision(session, owner)
     evidence = _evidence(session, owner)
     event = _event(session, owner)
+    assumption = Assumption(owner_id=owner.id, decision_id=decision.id, claim="Presentation Friday")
+    session.add(assumption)
+    session.flush()
     alert = dict(
         owner_id=owner.id,
         decision_id=decision.id,
         event_id=event.id,
+        assumption_id=assumption.id,
         reason="moved",
         severity="high",
         certainty="verified_change",

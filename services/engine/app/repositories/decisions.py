@@ -15,6 +15,7 @@ from app.models import (
     Evidence,
     NodeEvidence,
     ReviewAlert,
+    Revision,
 )
 from app.models.domain import AlertState
 from app.schemas import decision as api
@@ -258,8 +259,17 @@ class DecisionRecords:
                 .order_by(Edge.created_at, Edge.id)
             )
         )
+        self.revisions = list(
+            session.scalars(
+                select(Revision)
+                .where(Revision.owner_id == owner_id, Revision.decision_id == decision.id)
+                .order_by(Revision.new_version)
+            )
+        )
         evidence_ids = {link.evidence_id for link in self.links}
         evidence_ids |= {e.provenance_evidence_id for e in self.edges if e.provenance_evidence_id}
+        # The user's own words for each revision, even when no node quotes them.
+        evidence_ids |= {r.reason_evidence_id for r in self.revisions if r.reason_evidence_id}
         rows = session.scalars(
             select(Evidence).where(
                 Evidence.owner_id == owner_id,
