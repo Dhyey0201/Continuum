@@ -4,6 +4,9 @@ type ExtractRequest = components["schemas"]["ExtractRequest"];
 type DecisionProposal = components["schemas"]["DecisionProposal"];
 type ConfirmDecisionRequest = components["schemas"]["ConfirmDecisionRequest"];
 type DecisionGraph = components["schemas"]["DecisionGraph"];
+type ReviewAlert = components["schemas"]["ReviewAlert"];
+type DismissRequest = components["schemas"]["DismissRequest"];
+type ReviseRequest = components["schemas"]["ReviseRequest"];
 type ErrorEnvelope = components["schemas"]["ErrorEnvelope"];
 
 const DEMO_SOURCE_HEADER = "X-Continuum-Demo-Source";
@@ -57,5 +60,22 @@ export function confirmDecision(proposal: DecisionProposal, idempotencyKey: stri
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
+  }).then((response) => parseOrThrow<DecisionGraph>(response));
+}
+
+export function dismissAlert(alertId: string, reason: string, idempotencyKey: string) {
+  const payload: DismissRequest = { reason, idempotency_key: idempotencyKey };
+  return fetch(`/api/v1/alerts/${alertId}/dismiss`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  }).then((response) => parseOrThrow<ReviewAlert>(response));
+}
+
+export function reviseDecision(decisionId: string, body: ReviseRequest) {
+  return fetch(`/api/v1/decisions/${decisionId}/revise`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
   }).then((response) => parseOrThrow<DecisionGraph>(response));
 }
