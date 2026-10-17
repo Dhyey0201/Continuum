@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: local_only
       POSTGRES_DB: continuum
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -17,17 +17,15 @@ services:
 
   engine:
     build: ./services/engine
-    env_file: .env
+    # Migrations run on start (docker-entrypoint.sh); ENGINE_ENV_FILE picks another env file.
+    env_file: ${ENGINE_ENV_FILE:-.env}
     ports:
-      - "8000:8000"
+      - "${ENGINE_PORT:-8000}:8000"
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/healthz')"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
+    # Health check: defined in services/engine/Dockerfile (GET /api/v1/healthz).
 
   # web: added with apps/web (owned by Ancy)
 

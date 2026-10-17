@@ -28,9 +28,11 @@ def _free_port() -> int:
 
 
 @contextmanager
-def serve(engine: Engine) -> Iterator[str]:
+def serve(engine: Engine, **overrides) -> Iterator[str]:
     """Run the real app on a free local port against `engine`; yields the MCP URL."""
-    settings = Settings(_env_file=None, app_env="test", demo_api_token=TOKEN)
+    settings = Settings(
+        **{"_env_file": None, "app_env": "test", "demo_api_token": TOKEN} | overrides
+    )
     app = create_app(settings)
     app.dependency_overrides[get_settings] = lambda: settings
     app.dependency_overrides[get_engine] = lambda: engine

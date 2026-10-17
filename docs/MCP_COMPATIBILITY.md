@@ -30,8 +30,11 @@ Continuum exposes its decision engine as a real MCP server over **Streamable HTT
 Every tool publishes an input and an output JSON Schema (the same contract models as
 REST) and annotations: the three read tools are `readOnlyHint`; writes are
 `idempotentHint` and not destructive. Failures come back as tool errors (`isError: true`)
-whose text starts with the same code as the REST error, e.g. `stale_version: …`,
-`not_found: …`, `validation_error: …`, `confirmation_required: …`.
+that carry the same code as the REST error, e.g. `stale_version: …`, `not_found: …`,
+`validation_error: …`, `confirmation_required: …`, `rate_limited: …`. The SDK puts
+`Error executing tool <name>: ` in front of the code. An unexpected failure returns
+`internal_error: Something went wrong; no changes were saved.` The tool's transaction is
+not committed, and the cause stays in the server log.
 
 Resource `continuum://help/safety` (Markdown) documents privacy, permission and tool
 behaviour. The server `instructions` tell hosts to show drafts and ask before saving; the
@@ -57,6 +60,9 @@ must cite evidence. It is not in the spec's original argument list for that reas
   refuses unless `confirmation` is `true`.
 - **Untrusted text:** quotes and event excerpts are stored and quoted as data; they never
   change what a tool does (tested with an injection-style excerpt).
+- **Limits:** messages over `MAX_REQUEST_BYTES` (64 KiB) get `413` before the SDK parses
+  them. `propose_decision` shares the per-owner draft budget with REST extract
+  (`EXTRACT_RATE_PER_MINUTE`, default 20).
 
 ## Validation results (2026-10-16, local)
 
@@ -74,6 +80,8 @@ Measured, not assumed:
 | Retried `record_change` without `event_time` on PostgreSQL | Python SDK over HTTP | deduplicated |
 | 4 concurrent `confirm_decision` of one draft on PostgreSQL | service level | 1 decision |
 | `make mcp-smoke WRITE=1` against the engine on PostgreSQL | Python SDK | `ok: true`, replay `deduplicated: true` |
+| `make deploy-smoke` (2026-10-17): the Docker image on Compose, journey before and after an engine restart | Python SDK | `ok: true` both times, both protocol versions |
+| A `record_change` whose alert insert fails | Python SDK over HTTP | `internal_error`, nothing saved, the retry succeeds |
 
 Not yet verified: the endpoint over public HTTPS, and a live Bedrock-backed
 `propose_decision` (the demo uses the labelled `deterministic_demo` extraction until AWS
@@ -103,7 +111,8 @@ Inspector tries to start an OAuth flow on the 401.
 To let a remote client reach a local engine, put a TLS tunnel in front of port 8000 (for
 example `cloudflared tunnel --url http://localhost:8000`) and add the tunnel's hostname to
 `MCP_ALLOWED_HOSTS` before starting the engine. Use a freshly generated
-`DEMO_API_TOKEN`; the endpoint is only as protected as that token.
+`DEMO_API_TOKEN`; the endpoint is only as protected as that token. Full steps, including
+proxy settings, are in [`DEPLOYMENT.md`](DEPLOYMENT.md).
 
 ## Future work (not claimed)
 
@@ -111,4 +120,5 @@ example `cloudflared tunnel --url http://localhost:8000`) and add the tunnel's h
   per-user accounts. This demo uses one synthetic account and a shared bearer token.
 - Stateful sessions live in process memory: run one engine instance, or switch to
   stateless mode, before scaling out.
-- Rate limiting of write tools.
+- Rate limits on write tools other than `propose_decision`. Writes are idempotent and
+  make no Bedrock call.

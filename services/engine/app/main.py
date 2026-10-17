@@ -13,6 +13,7 @@ from app.api import alerts, decisions, demo, events, graph, health
 from app.api.errors import register_error_handlers
 from app.config import Settings, get_settings
 from app.db import get_engine
+from app.limits import BodyLimit, RateLimiter
 from app.logging import configure_logging, request_id_var
 from app.mcp.auth import BearerGuard
 from app.mcp.server import build_mcp_server
@@ -21,6 +22,15 @@ API_PREFIX = "/api/v1"
 MCP_PATH = "/mcp"
 
 logger = logging.getLogger("continuum.request")
+
+# Sent on every response: API data is private and never meant to be framed or cached.
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+}
+HSTS = "max-age=31536000; includeSubDomains"
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -34,7 +44,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def current_engine():
         return app.dependency_overrides.get(get_engine, get_engine)()
 
-    mcp = build_mcp_server(current_settings, current_engine)
+    extract_limiter = RateLimiter(settings.extract_rate_per_minute)
+    mcp = build_mcp_server(current_settings, current_engine, extract_limiter)
     mcp.streamable_http_app(
         streamable_http_path=MCP_PATH,
         transport_security=TransportSecuritySettings(
@@ -57,7 +68,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
         separate_input_output_schemas=False,
     )
+    app.state.extract_limiter = extract_limiter
 
+    # Inside CORS, so a 413 still carries CORS headers the browser can read.
+    app.add_middleware(BodyLimit, max_bytes=settings.max_request_bytes)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.api_allowed_origins,
@@ -85,6 +99,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             response = await call_next(request)
             response.headers["X-Request-ID"] = request_id
+            for name, value in SECURITY_HEADERS.items():
+                response.headers.setdefault(name, value)
+            if settings.app_env == "production":
+                response.headers.setdefault("Strict-Transport-Security", HSTS)
             # Log method/path/status/latency only — never request bodies (may contain user text).
             logger.info(
                 "request",

@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 
 from app.api.errors import ApiError, error_responses
 from app.auth import CurrentPrincipal
@@ -30,14 +30,23 @@ def get_extraction_service(
     return build_extraction_service(settings)
 
 
-@router.post("/extract", responses=error_responses(503))
+@router.post("/extract", responses=error_responses(429, 503))
 def extract_decision(
     body: ExtractRequest,
     principal: CurrentPrincipal,
     session: DbSession,
     service: Annotated[ExtractionService, Depends(get_extraction_service)],
+    request: Request,
 ) -> DecisionProposal:
     """Draft a decision from user text. Nothing is saved."""
+    wait = request.app.state.extract_limiter.hit(principal.owner_id)
+    if wait is not None:
+        raise ApiError(
+            429,
+            "rate_limited",
+            f"Too many drafts; try again in {wait} s.",
+            headers={"Retry-After": str(wait)},
+        )
     try:
         return service.extract(session, principal.owner_id, body)
     except ExtractionError as exc:

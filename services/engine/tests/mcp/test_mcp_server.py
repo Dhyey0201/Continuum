@@ -5,7 +5,8 @@ import uuid
 
 import httpx
 import pytest
-from sqlalchemy import Engine, func, select
+from sqlalchemy import Engine, event, func, select
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.contracts_export import CONTRACTS_DIR
@@ -13,7 +14,7 @@ from app.models import Decision, Event, ReviewAlert
 from app.schemas.proposal import ConfirmDecisionRequest
 from app.services.decision_service import confirm_decision
 from app.services.demo_extractions import FAMILY_TRIP_TEXT
-from tests.mcp.conftest import connect, run
+from tests.mcp.conftest import connect, run, serve
 
 TOOLS = [
     "continuum.propose_decision",
@@ -313,6 +314,50 @@ def test_errors_are_tool_errors_not_crashes(mcp_url: str) -> None:
     assert "not_found" in unknown
     assert "validation_error" in bad_zone
     assert "not_found" in other_owner
+
+
+def test_a_failed_write_is_an_internal_error_and_saves_nothing(
+    mcp_url: str, saved: dict, sqlite_engine: Engine
+) -> None:
+    def fail(*_):
+        raise OperationalError("INSERT", {}, Exception("simulated storage failure"))
+
+    async def attempt():
+        async with connect(mcp_url) as client:
+            return await _error(client, "continuum.record_change", MOVE)
+
+    async def retry():
+        async with connect(mcp_url) as client:
+            return await _call(client, "continuum.record_change", MOVE)
+
+    event.listen(ReviewAlert, "before_insert", fail)
+    try:
+        message = run(attempt())
+    finally:
+        event.remove(ReviewAlert, "before_insert", fail)
+
+    assert "internal_error: Something went wrong; no changes were saved." in message
+    assert "simulated" not in message and "INSERT" not in message
+    assert _count(sqlite_engine, Event) == 0
+    assert _count(sqlite_engine, ReviewAlert) == 0
+    result = run(retry())
+    assert result["deduplicated"] is False and len(result["impact"]["alert_ids"]) == 1
+
+
+def test_drafting_is_rate_limited(sqlite_engine: Engine) -> None:
+    args = {"text": FAMILY_TRIP_TEXT, "timezone": "America/Phoenix"}
+
+    async def scenario(url: str):
+        async with connect(url) as client:
+            first = await client.call_tool("continuum.propose_decision", args)
+            second = await client.call_tool("continuum.propose_decision", args)
+            return first, second
+
+    with serve(sqlite_engine, extract_rate_per_minute=1) as url:
+        first, second = run(scenario(url))
+
+    assert not first.is_error
+    assert second.is_error and "rate_limited: " in second.content[0].text
 
 
 def test_event_text_is_data_not_instructions(
