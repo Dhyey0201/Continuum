@@ -1,16 +1,24 @@
 import logging
 import time
 import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from mcp.server.streamable_http_manager import StreamableHTTPASGIApp
+from mcp.server.transport_security import TransportSecuritySettings
 
 from app.api import alerts, decisions, demo, events, graph, health
 from app.api.errors import register_error_handlers
 from app.config import Settings, get_settings
+from app.db import get_engine
 from app.logging import configure_logging, request_id_var
+from app.mcp.auth import BearerGuard
+from app.mcp.server import build_mcp_server
 
 API_PREFIX = "/api/v1"
+MCP_PATH = "/mcp"
 
 logger = logging.getLogger("continuum.request")
 
@@ -19,7 +27,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
 
+    # MCP tools read settings and the engine per call, honouring test dependency overrides.
+    def current_settings() -> Settings:
+        return app.dependency_overrides.get(get_settings, lambda: settings)()
+
+    def current_engine():
+        return app.dependency_overrides.get(get_engine, get_engine)()
+
+    mcp = build_mcp_server(current_settings, current_engine)
+    mcp.streamable_http_app(
+        streamable_http_path=MCP_PATH,
+        transport_security=TransportSecuritySettings(
+            enable_dns_rebinding_protection=True,
+            allowed_hosts=settings.mcp_allowed_hosts,
+            allowed_origins=[*settings.api_allowed_origins, *settings.mcp_allowed_origins],
+        ),
+    )  # builds the session manager; the route is mounted below behind the bearer guard
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        async with mcp.session_manager.run():
+            yield
+
     app = FastAPI(
+        lifespan=lifespan,
         title="Continuum Engine",
         version="0.1.0",
         docs_url=None if settings.app_env == "production" else "/docs",
@@ -32,8 +63,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_origins=settings.api_allowed_origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "DELETE"],
-        allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Request-ID"],
-        expose_headers=["X-Request-ID"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "Idempotency-Key",
+            "X-Request-ID",
+            "Accept",
+            "Mcp-Session-Id",
+            "Mcp-Protocol-Version",
+            "Last-Event-ID",
+        ],  # fmt: skip
+        expose_headers=["X-Request-ID", "Mcp-Session-Id"],
     )
 
     @app.middleware("http")
@@ -62,6 +102,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_error_handlers(app)
     for module in (health, decisions, events, alerts, graph, demo):
         app.include_router(module.router, prefix=API_PREFIX)
+    app.add_route(
+        MCP_PATH,
+        BearerGuard(StreamableHTTPASGIApp(mcp.session_manager), current_settings),
+        methods=["GET", "POST", "DELETE"],
+        include_in_schema=False,
+    )
     return app
 
 

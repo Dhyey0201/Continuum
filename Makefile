@@ -3,7 +3,7 @@ VENV := $(ENGINE)/.venv
 PY := $(VENV)/bin/python
 SCENARIO ?= family-trip
 
-.PHONY: help up down logs install dev migrate test lint format contracts bedrock-smoke seed
+.PHONY: help up down logs install dev migrate test lint format contracts bedrock-smoke mcp-smoke seed
 
 help:
 	@echo "up       Start db + engine with Docker Compose"
@@ -17,6 +17,7 @@ help:
 	@echo "format   Apply Ruff formatting"
 	@echo "contracts Regenerate packages/contracts from engine models"
 	@echo "bedrock-smoke One live Bedrock extraction with a sanitized trace"
+	@echo "mcp-smoke Check a running MCP endpoint (MCP_URL=..., WRITE=1 runs the demo journey)"
 	@echo "seed     Reset demo data to a scenario (SCENARIO=family-trip|study-deadline|negative-unrelated-event)"
 
 up:
@@ -57,6 +58,10 @@ contracts:
 
 bedrock-smoke:
 	$(PY) scripts/bedrock_smoke.py
+
+MCP_URL ?= http://localhost:8000/mcp
+mcp-smoke:
+	$(PY) scripts/mcp_smoke.py --url $(MCP_URL) $(if $(WRITE),--write)
 
 seed:
 	@if docker compose ps --status running engine 2>/dev/null | grep -q engine; then \

@@ -9,7 +9,9 @@ from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
 from app.contracts_export import CONTRACTS_DIR
-from app.models import Event, ReviewAlert, Revision
+from app.models import Decision, Event, ReviewAlert, Revision
+from app.repositories import proposals
+from app.repositories.owners import ensure_owner
 from app.schemas.decision import ReviseRequest
 from app.schemas.event import EventRequest
 from app.schemas.proposal import ConfirmDecisionRequest
@@ -17,6 +19,7 @@ from app.services.decision_service import confirm_decision
 from app.services.demo_seed import wipe_owner
 from app.services.errors import ServiceError
 from app.services.event_ingest import record_event
+from app.services.proposal_service import confirm_proposal
 from app.services.revision_service import revise_decision
 
 STEPS = {
@@ -159,6 +162,34 @@ def test_concurrent_revisions_of_one_version_let_exactly_one_win(pg_engine: Engi
                 select(Revision.new_version).where(Revision.owner_id == owner)
             )
             assert list(versions) == [2]
+    finally:
+        with Session(pg_engine) as session:
+            wipe_owner(session, owner)
+            session.commit()
+
+
+def test_concurrent_confirms_of_one_draft_save_it_once(pg_engine: Engine) -> None:
+    owner = uuid.uuid4()
+    with Session(pg_engine) as session:
+        ensure_owner(session, owner)
+        proposals.save_draft(session, owner, CONFIRM.proposal, datetime.now(UTC))
+        session.commit()
+
+    def confirm(i: int):
+        with Session(pg_engine) as session:
+            return confirm_proposal(
+                session, owner, CONFIRM.proposal.proposal_id, f"draft-race-{i:04d}"
+            )
+
+    try:
+        results = _race(4, confirm)
+        assert all(not isinstance(r, Exception) for r in results), results
+        assert len({r.decision.id for r in results}) == 1
+        with Session(pg_engine) as session:
+            count = session.scalar(
+                select(func.count()).select_from(Decision).where(Decision.owner_id == owner)
+            )
+        assert count == 1
     finally:
         with Session(pg_engine) as session:
             wipe_owner(session, owner)
