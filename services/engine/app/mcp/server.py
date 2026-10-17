@@ -7,6 +7,7 @@ never treated as instructions. Writes that a host may retry take an idempotency 
 """
 
 import hashlib
+import logging
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
@@ -22,6 +23,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import Principal, bearer_token, principal_for_token
 from app.config import Settings
+from app.limits import RateLimiter
 from app.schemas.common import IdempotencyKey, LongText, SourceType
 from app.schemas.decision import DecisionGraph, ReviseRequest, RevisionPatch, Timeline
 from app.schemas.event import EventRequest, EventResult, Fact
@@ -31,6 +33,8 @@ from app.services import event_ingest, proposal_service, review_service, revisio
 from app.services.errors import ServiceError
 from app.services.extraction import ExtractionError, build_extraction_service
 from app.services.ids import aware, utc_now
+
+logger = logging.getLogger(__name__)
 
 INSTRUCTIONS = """\
 Continuum remembers why a user made a decision, notices when something it depended on
@@ -63,6 +67,9 @@ SAFE_WRITE = ToolAnnotations(
 )
 
 
+INTERNAL_ERROR = "Something went wrong; no changes were saved."
+
+
 def _service_error(exc: ServiceError) -> ToolError:
     return ToolError(f"{exc.code}: {exc.message}")
 
@@ -75,8 +82,16 @@ def _invalid(exc: ValidationError) -> ToolError:
     return ToolError(f"validation_error: {problems}")
 
 
-def build_mcp_server(settings: Callable[[], Settings], engine: Callable[[], Engine]) -> MCPServer:
-    """`settings` and `engine` are read per call, so tests can swap them like REST deps."""
+def build_mcp_server(
+    settings: Callable[[], Settings],
+    engine: Callable[[], Engine],
+    extract_limiter: RateLimiter | None = None,
+) -> MCPServer:
+    """`settings` and `engine` are read per call, so tests can swap them like REST deps.
+
+    `extract_limiter` is shared with REST extract so both count against one budget.
+    """
+    extract_limiter = extract_limiter or RateLimiter(0)
     mcp = MCPServer(
         "continuum",
         title="Continuum decision memory",
@@ -102,6 +117,13 @@ def build_mcp_server(settings: Callable[[], Settings], engine: Callable[[], Engi
                 raise _service_error(exc) from exc
             except ValidationError as exc:
                 raise _invalid(exc) from exc
+            except ToolError:
+                raise
+            except Exception as exc:
+                # Same answer as REST's 500: the session closes without committing, so the
+                # message is true; the cause is logged here and never sent to the client.
+                logger.exception("tool failed")
+                raise ToolError(f"internal_error: {INTERNAL_ERROR}") from exc
 
     @mcp.tool(
         name="continuum.propose_decision",
@@ -120,6 +142,9 @@ def build_mcp_server(settings: Callable[[], Settings], engine: Callable[[], Engi
     ) -> DecisionProposal:
         with work(ctx) as (session, owner):
             body = ExtractRequest(text=text, timezone=timezone)
+            wait = extract_limiter.hit(owner)
+            if wait is not None:
+                raise ToolError(f"rate_limited: Too many drafts; try again in {wait} s.")
             try:
                 return proposal_service.propose(
                     session, owner, body, build_extraction_service(settings())

@@ -38,6 +38,20 @@ jobs:
       - run: alembic upgrade head
       - run: pytest
 
+  deploy-smoke:
+    # Builds the engine image and checks a fresh Compose deployment: migrations on start,
+    # health, auth, headers, an MCP client journey, and data surviving a restart.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e services/engine
+      - run: scripts/deploy_smoke.sh
+        env:
+          PYTHON: python
+
   web:
     runs-on: ubuntu-latest
     defaults:

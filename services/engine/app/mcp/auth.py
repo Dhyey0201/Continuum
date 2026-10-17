@@ -12,6 +12,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.auth import bearer_token, principal_for_token
 from app.config import Settings
+from app.logging import request_id_var
 
 
 class BearerGuard:
@@ -37,7 +38,7 @@ async def _unauthorized(send: Send) -> None:
             "error": {
                 "code": "unauthorized",
                 "message": "Missing or invalid credentials.",
-                "request_id": None,
+                "request_id": request_id_var.get(),
             }
         }
     ).encode()

@@ -4,7 +4,8 @@
 commitments, assumptions, evidence and dependencies, notices when new information invalidates an
 earlier assumption, and lets the user safely revisit the affected plan.
 
-> Status: in development (decision capture, change events, review alerts, versioned revisions and the MCP server work; public deployment next). The web client is an **Alexa+-style simulation**, not a deployed
+> Status: in development (decision capture, change events, review alerts, versioned revisions, the MCP server and a
+> container deployment verified in CI work; public HTTPS hosting next). The web client is an **Alexa+-style simulation**, not a deployed
 > Alexa+ skill or device integration.
 
 ## Repository layout
@@ -20,8 +21,7 @@ docs/                Architecture, work log, friction log, submission material
 
 ```bash
 cp .env.example .env          # fill DEMO_API_TOKEN with a generated secret
-make up                       # postgres + engine
-make migrate
+make up                       # postgres + engine; migrations run when the engine starts
 curl http://localhost:8000/api/v1/healthz
 curl http://localhost:8000/api/v1/readyz
 ```
@@ -58,6 +58,8 @@ See [`.env.example`](.env.example). Notable flags:
 | `BEDROCK_TIMEOUT_SECONDS` | Read timeout per Bedrock call (default 20). |
 | `BEDROCK_MAX_CONCURRENCY` | Concurrent Bedrock calls per process (default 4); extra calls get 503. |
 | `API_ALLOWED_ORIGINS` | Comma-separated CORS allowlist for the web client. |
+| `MAX_REQUEST_BYTES` | Largest request body on any route, `/mcp` included (default 64 KiB); larger is `413`. |
+| `EXTRACT_RATE_PER_MINUTE` | Drafts per owner per minute, REST and MCP combined (default 20); more is `429`. |
 
 Never commit `.env` or real credentials.
 
@@ -135,6 +137,18 @@ make mcp-smoke WRITE=1    # also runs the demo journey (writes demo data)
 
 Tool list, safety properties, the MCP Inspector command, tunnel setup and measured results
 are in [`docs/MCP_COMPATIBILITY.md`](docs/MCP_COMPATIBILITY.md).
+
+## Deployment, security and performance
+
+```bash
+make deploy-smoke   # build the image, start a throwaway stack, check it end to end, remove it
+make benchmark      # p50/p95 latency against a running demo engine
+```
+
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md): image behaviour, production settings, public
+  HTTPS, the one-instance constraint, rollback and token rotation.
+- [`SECURITY.md`](SECURITY.md): each threat, its control, and the test that checks it.
+- [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md): measured latencies and how they were taken.
 
 ## Decision extraction (Amazon Bedrock)
 
