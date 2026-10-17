@@ -133,3 +133,26 @@ def _replay(
             return None
     original = EventResult.model_validate(record.response_json)
     return original.model_copy(update={"deduplicated": True})
+
+
+def known_event_time(
+    session: Session,
+    owner_id: uuid.UUID,
+    *,
+    idempotency_key: str,
+    source: SourceType,
+    source_event_id: str,
+    source_version: int,
+):
+    """When a retried event that omitted its time was first recorded, so retries replay."""
+    return session.scalar(
+        select(Event.event_time).where(
+            Event.owner_id == owner_id,
+            (Event.idempotency_key == idempotency_key)
+            | (
+                (Event.source == source)
+                & (Event.source_event_id == source_event_id)
+                & (Event.source_version == source_version)
+            ),
+        )
+    )

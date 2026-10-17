@@ -4,7 +4,7 @@
 commitments, assumptions, evidence and dependencies, notices when new information invalidates an
 earlier assumption, and lets the user safely revisit the affected plan.
 
-> Status: in development (decision capture, change events, review alerts and versioned revisions work; MCP server next). The web client is an **Alexa+-style simulation**, not a deployed
+> Status: in development (decision capture, change events, review alerts, versioned revisions and the MCP server work; public deployment next). The web client is an **Alexa+-style simulation**, not a deployed
 > Alexa+ skill or device integration.
 
 ## Repository layout
@@ -117,6 +117,24 @@ Endpoints:
 - `DELETE /api/v1/decisions/{id}?confirm=true` irreversibly deletes the decision, its nodes,
   edges, alerts, revisions, saved proposals, stored responses, and the user's quotes nothing
   else cites. Events stay; their stored results are scrubbed of the deleted decision.
+
+## MCP server
+
+The engine also serves its tools to assistant hosts over MCP Streamable HTTP at `/mcp`,
+using the official MCP Python SDK (`mcp==2.3.0`). It speaks protocol `2025-11-25` through
+the `initialize` handshake and `2026-07-28` through discovery. Eight tools
+(`continuum.propose_decision`, `confirm_decision`, `record_change`,
+`get_impacted_decisions`, `explain_decision`, `revise_decision`, `list_pending_reviews`,
+`dismiss_review`) call the same services as the REST routes. Every request needs
+`Authorization: Bearer $DEMO_API_TOKEN`; anything else gets `401` before the protocol runs.
+
+```bash
+make mcp-smoke            # auth denial, discovery and a read call over both protocol versions
+make mcp-smoke WRITE=1    # also runs the demo journey (writes demo data)
+```
+
+Tool list, safety properties, the MCP Inspector command, tunnel setup and measured results
+are in [`docs/MCP_COMPATIBILITY.md`](docs/MCP_COMPATIBILITY.md).
 
 ## Decision extraction (Amazon Bedrock)
 

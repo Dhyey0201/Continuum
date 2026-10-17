@@ -3,6 +3,7 @@
 import base64
 import binascii
 import uuid
+from collections.abc import Callable
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -26,8 +27,12 @@ def confirm_decision(
     *,
     ids: IdFactory | None = None,
     clock: Clock = utc_now,
+    before_commit: Callable[[DecisionGraph], None] | None = None,
 ) -> DecisionGraph:
-    """Persist the reviewed proposal once per idempotency key; replays return the original."""
+    """Persist the reviewed proposal once per idempotency key; replays return the original.
+
+    `before_commit` runs inside the saving transaction, for writes that must land with it.
+    """
     digest = idempotency.request_hash(body.model_dump(mode="json", exclude={"idempotency_key"}))
     replay = _replay(session, owner_id, body.idempotency_key, digest)
     if replay is not None:
@@ -47,6 +52,8 @@ def confirm_decision(
         status_code=201,
         response=graph.model_dump(mode="json"),
     )
+    if before_commit is not None:
+        before_commit(graph)
     try:
         session.commit()
     except IntegrityError:

@@ -5,6 +5,7 @@ from pydantic import AwareDatetime, StringConstraints
 
 from app.schemas.common import Certainty, ContractModel, IdempotencyKey, NodeKind, Severity
 from app.schemas.decision import Evidence
+from app.schemas.event import Impact
 
 
 class ImpactedNode(ContractModel):
@@ -36,3 +37,11 @@ class AlertList(ContractModel):
 class DismissRequest(ContractModel):
     reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
     idempotency_key: IdempotencyKey
+
+
+class EventImpact(ContractModel):
+    """An event's recorded impact plus the current state of the alerts it opened."""
+
+    event_id: UUID
+    impact: Impact
+    alerts: list[ReviewAlert]

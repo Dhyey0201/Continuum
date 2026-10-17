@@ -6,11 +6,12 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import ReviewAlert
+from app.models import Event, ReviewAlert
 from app.models.domain import AlertState
 from app.repositories import alerts as repo
 from app.repositories import idempotency
-from app.schemas.review import AlertList, DismissRequest
+from app.schemas.event import EventResult
+from app.schemas.review import AlertList, DismissRequest, EventImpact
 from app.schemas.review import ReviewAlert as ApiAlert
 from app.services.errors import ServiceError, idempotency_conflict, not_found
 from app.services.ids import Clock, utc_now
@@ -88,3 +89,24 @@ def _replay(session: Session, owner_id: uuid.UUID, key: str, digest: str) -> Api
     if record.operation != DISMISS_OPERATION or record.request_hash != digest:
         raise idempotency_conflict(422)  # 409 is not part of this route's contract
     return ApiAlert.model_validate(record.response_json)
+
+
+def get_event_impact(session: Session, owner_id: uuid.UUID, event_id: uuid.UUID) -> EventImpact:
+    """The impact recorded when the event was ingested, with its alerts as they are now."""
+    key = session.scalar(
+        select(Event.idempotency_key).where(Event.owner_id == owner_id, Event.id == event_id)
+    )
+    record = idempotency.find(session, owner_id, key) if key is not None else None
+    if record is None:
+        raise not_found("Event")
+    impact = EventResult.model_validate(record.response_json).impact
+    alerts = session.scalars(
+        select(ReviewAlert)
+        .where(ReviewAlert.owner_id == owner_id, ReviewAlert.id.in_(impact.alert_ids))
+        .order_by(ReviewAlert.created_at, ReviewAlert.id)
+    )
+    return EventImpact(
+        event_id=event_id,
+        impact=impact,
+        alerts=[repo.to_api(session, owner_id, alert) for alert in alerts],
+    )

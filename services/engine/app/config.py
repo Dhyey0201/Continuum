@@ -23,6 +23,16 @@ class Settings(BaseSettings):
     demo_owner_id: UUID = UUID("00000000-0000-4000-8000-00000000000a")
     demo_reset_key: str | None = None
     api_allowed_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
+    # Host headers the MCP endpoint answers (DNS-rebinding protection). Add the public
+    # hostname when deploying or tunnelling, e.g. "continuum.example.com".
+    mcp_allowed_hosts: Annotated[list[str], NoDecode] = [
+        "localhost:*", "127.0.0.1:*", "[::1]:*",
+    ]  # fmt: skip
+    # Browser origins allowed to call the MCP endpoint, besides API_ALLOWED_ORIGINS. The
+    # default is the MCP Inspector's local UI. Requests without an Origin header are allowed.
+    mcp_allowed_origins: Annotated[list[str], NoDecode] = [
+        "http://localhost:6274", "http://127.0.0.1:6274",
+    ]  # fmt: skip
     aws_region: str = "us-west-2"
     bedrock_model_id: str | None = None
     bedrock_enabled: bool = False
@@ -30,7 +40,9 @@ class Settings(BaseSettings):
     bedrock_max_concurrency: int = Field(default=4, ge=1, le=16)
     log_level: str = "INFO"
 
-    @field_validator("api_allowed_origins", mode="before")
+    @field_validator(
+        "api_allowed_origins", "mcp_allowed_hosts", "mcp_allowed_origins", mode="before"
+    )
     @classmethod
     def _split_origins(cls, value: object) -> object:
         if isinstance(value, str):
