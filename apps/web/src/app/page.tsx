@@ -1,4 +1,5 @@
 import { CaptureFlow } from "@/components/conversation/capture-flow";
+import { McpTracePanel } from "@/components/mcp/mcp-trace-panel";
 import { EmptyState } from "@/components/ui/empty-state";
 
 const SAMPLE_SCENARIOS = [
@@ -24,6 +25,8 @@ export default function Home() {
       </section>
 
       <CaptureFlow sampleScenarios={SAMPLE_SCENARIOS} />
+
+      <McpTracePanel />
 
       <section aria-labelledby="reviews-heading">
         <h2 id="reviews-heading" className="text-sm font-semibold text-slate-900">
