@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EvidenceExcerpt } from "@/components/decision/evidence-excerpt";
+import { DecisionTimeline } from "@/components/decision/timeline";
+import { RevisionPanel } from "@/components/decision/revision-panel";
 import { ErrorState } from "@/components/ui/error-state";
 import { callEngine, unwrapEngineOutcome } from "@/lib/api/engine-proxy";
 import type { components } from "@/lib/api/schema";
@@ -8,6 +10,7 @@ import type { components } from "@/lib/api/schema";
 type DecisionGraph = components["schemas"]["DecisionGraph"];
 type Assumption = components["schemas"]["Assumption"];
 type Commitment = components["schemas"]["Commitment"];
+type Timeline = components["schemas"]["Timeline"];
 
 const DECISION_STATUS_STYLE: Record<DecisionGraph["decision"]["status"], string> = {
   active: "bg-slate-100 text-slate-700",
@@ -44,6 +47,11 @@ export default async function DecisionDetailPage({
   if (outcome.kind === "error" && outcome.status === 404) notFound();
   if (error) return <ErrorState title={error.title} body={error.body} />;
 
+  const timelineOutcome = await callEngine(`/api/v1/decisions/${encodeURIComponent(id)}/timeline`, {
+    method: "GET",
+  });
+  const { data: timeline } = unwrapEngineOutcome<Timeline>(timelineOutcome);
+
   const evidenceById = new Map(graph.evidence.map((item) => [item.id, item]));
 
   return (
@@ -72,6 +80,26 @@ export default async function DecisionDetailPage({
         >
           View in the dependency graph →
         </Link>
+
+        {graph.open_alert_ids.length > 0 ? (
+          <div role="status" className="mt-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-3">
+            <p className="text-sm font-medium text-amber-900">
+              {graph.open_alert_ids.length} open review
+              {graph.open_alert_ids.length === 1 ? "" : "s"} — your plan may need a second look.
+            </p>
+            <Link href="/reviews" className="mt-1 inline-block text-sm text-amber-800 hover:underline">
+              See the evidence that changed →
+            </Link>
+          </div>
+        ) : null}
+
+        <div className="mt-4">
+          <RevisionPanel
+            decision={graph.decision}
+            assumptions={graph.assumptions}
+            commitments={graph.commitments}
+          />
+        </div>
       </div>
 
       <section aria-labelledby="assumptions-heading">
@@ -157,6 +185,19 @@ export default async function DecisionDetailPage({
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="timeline-heading">
+        <h2 id="timeline-heading" className="text-sm font-semibold text-slate-900">
+          Why this decision looks the way it does
+        </h2>
+        <div className="mt-3">
+          {timeline ? (
+            <DecisionTimeline timeline={timeline} />
+          ) : (
+            <p className="text-sm text-slate-500">Couldn&rsquo;t load the history right now.</p>
+          )}
+        </div>
       </section>
     </div>
   );
