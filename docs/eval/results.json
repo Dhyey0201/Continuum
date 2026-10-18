@@ -1,0 +1,232 @@
+{
+  "generated_at": "2026-10-17T23:11:28.654184+00:00",
+  "cases": [
+    {
+      "case_id": "c01",
+      "category": "conflicting",
+      "passed": true,
+      "expected_status": "needs_review",
+      "actual_status": "needs_review",
+      "expected_assumption_state": "challenged",
+      "actual_assumption_state": "challenged",
+      "deduplicated": null,
+      "detail": "You decided \"Visit my cousin\" because you said \"since my project demo is on Friday\". Your calendar now shows \"Project demo\" moved from Friday, October 30 to Monday, November 2, so this decision and \"Reserve a rental car\" may need review."
+    },
+    {
+      "case_id": "c02",
+      "category": "conflicting",
+      "passed": true,
+      "expected_status": "needs_review",
+      "actual_status": "needs_review",
+      "expected_assumption_state": "challenged",
+      "actual_assumption_state": "challenged",
+      "deduplicated": null,
+      "detail": "You decided \"Go to the lake house\" because you said \"since my dentist appointment is on Thursday\". Your calendar now shows \"Dentist appointment\" moved from Thursday, November 5 to Monday, November 9, so this decision and \"Pack the cooler\" may need review."
+    },
+    {
+      "case_id": "c03",
+      "category": "conflicting",
+      "passed": true,
+      "expected_status": "needs_review",
+      "actual_status": "needs_review",
+      "expected_assumption_state": "challenged",
+      "actual_assumption_state": "challenged",
+      "deduplicated": null,
+      "detail": "You decided \"Fly to denver\" because you said \"since my client renewal call is on Monday\". Your calendar now shows \"Client renewal call\" moved from Monday, November 9 to Friday, November 13, so this decision and \"Submit the expense report\" may need review."
+    },
+    {
+      "case_id": "c04",
+      "category": "conflicting",
+      "passed": true,
+      "expected_status": "needs_review",
+      "actual_status": "needs_review",
+      "expected_assumption_state": "challenged",
+      "actual_assumption_state": "challenged",
+      "deduplicated": null,
+      "detail": "You decided \"Host the study group\" because you said \"since my chemistry exam is on Thursday\". Your calendar now shows \"Chemistry exam\" moved from Thursday, November 19 to Monday, November 16, so this decision and \"Print the practice set\" may need review."
+    },
+    {
+      "case_id": "c05",
+      "category": "conflicting",
+      "passed": true,
+      "expected_status": "needs_review",
+      "actual_status": "needs_review",
+      "expected_assumption_state": "challenged",
+      "actual_assumption_state": "challenged",
+      "deduplicated": null,
+      "detail": "You decided \"Drive to the cabin\" because you said \"since my landlord inspection is on Wednesday\". Your calendar now shows \"Landlord inspection\" moved from Wednesday, November 18 to Saturday, November 21, so this decision and \"Leave a key with the neighbor\" may need review."
+    },
+    {
+      "case_id": "c06",
+      "category": "conflicting",
+      "passed": true,
+      "expected_status": "needs_review",
+      "actual_status": "needs_review",
+      "expected_assumption_state": "challenged",
+      "actual_assumption_state": "challenged",
+      "deduplicated": null,
+      "detail": "You decided \"Attend the conference\" because you said \"since my flight connection is on Sunday\". Your calendar now shows \"Flight connection\" moved from Sunday, November 22 to Tuesday, November 24, so this decision and \"Confirm the hotel booking\" may need review."
+    },
+    {
+      "case_id": "c07",
+      "category": "conflicting",
+      "passed": true,
+      "expected_status": "needs_review",
+      "actual_status": "needs_review",
+      "expected_assumption_state": "challenged",
+      "actual_assumption_state": "challenged",
+      "deduplicated": null,
+      "detail": "You decided \"Help my sister move\" because you said \"since my performance review is on Thursday\". Your calendar now shows \"Performance review\" moved from Thursday, November 26 to Monday, November 30, so this decision and \"Rent a moving van\" may need review."
+    },
+    {
+      "case_id": "c08",
+      "category": "conflicting",
+      "passed": true,
+      "expected_status": "needs_review",
+      "actual_status": "needs_review",
+      "expected_assumption_state": "challenged",
+      "actual_assumption_state": "challenged",
+      "deduplicated": null,
+      "detail": "You decided \"Go camping\" because you said \"since my car service appointment is on Friday\". Your calendar now shows \"Car service appointment\" moved from Friday, December 4 to Monday, December 7, so this decision and \"Buy extra propane\" may need review."
+    },
+    {
+      "case_id": "n01",
+      "category": "non_conflicting",
+      "passed": true,
+      "expected_status": "no_impact",
+      "actual_status": "no_impact",
+      "expected_assumption_state": "active",
+      "actual_assumption_state": "active",
+      "deduplicated": null,
+      "detail": "No affected commitments."
+    },
+    {
+      "case_id": "n02",
+      "category": "non_conflicting",
+      "passed": true,
+      "expected_status": "no_impact",
+      "actual_status": "no_impact",
+      "expected_assumption_state": "active",
+      "actual_assumption_state": "active",
+      "deduplicated": null,
+      "detail": "Possible change \u2014 please confirm. Your calendar now shows \"Project demo\" moved from Thursday, November 5 to Wednesday, November 4. \"Visit my cousin\" was based on \"Project demo is on friday\". It may affect \"Reserve a rental car\"."
+    },
+    {
+      "case_id": "n03",
+      "category": "non_conflicting",
+      "passed": true,
+      "expected_status": "no_impact",
+      "actual_status": "no_impact",
+      "expected_assumption_state": "active",
+      "actual_assumption_state": "active",
+      "deduplicated": null,
+      "detail": "Possible change \u2014 please confirm. Your calendar now shows \"Work presentation\" moved from Friday, November 13 to Thursday, November 12. \"Visit parents Saturday\" was based on \"Work presentation is on Friday, October 16\". It may affect \"Book a train to visit parents\"."
+    },
+    {
+      "case_id": "n04",
+      "category": "non_conflicting",
+      "passed": true,
+      "expected_status": "no_impact",
+      "actual_status": "no_impact",
+      "expected_assumption_state": "active",
+      "actual_assumption_state": "active",
+      "deduplicated": null,
+      "detail": "No affected commitments."
+    },
+    {
+      "case_id": "n05",
+      "category": "non_conflicting",
+      "passed": true,
+      "expected_status": "no_impact",
+      "actual_status": "no_impact",
+      "expected_assumption_state": "active",
+      "actual_assumption_state": "active",
+      "deduplicated": null,
+      "detail": "No affected commitments."
+    },
+    {
+      "case_id": "a01",
+      "category": "ambiguous",
+      "passed": true,
+      "expected_status": "possible_change",
+      "actual_status": "possible_change",
+      "expected_assumption_state": "active",
+      "actual_assumption_state": "active",
+      "deduplicated": null,
+      "detail": "Possible change \u2014 please confirm. Your calendar now shows \"Writing center appointment\" changed from \"confirmed\" to \"tentative\". \"Finish essay draft by Wednesday night\" was based on \"Writing center appointment is Thursday, October 15 at 2pm\". It may affect \"Finish essay draft\"."
+    },
+    {
+      "case_id": "a02",
+      "category": "ambiguous",
+      "passed": true,
+      "expected_status": "possible_change",
+      "actual_status": "possible_change",
+      "expected_assumption_state": "active",
+      "actual_assumption_state": "active",
+      "deduplicated": null,
+      "detail": "Possible change \u2014 please confirm. Your calendar now shows \"Flight\" changed from \"on_time\" to \"delayed\". \"Attend the conference\" was based on \"Flight connection is on sunday\". It may affect \"Confirm the hotel booking\"."
+    },
+    {
+      "case_id": "a03",
+      "category": "ambiguous",
+      "passed": true,
+      "expected_status": "possible_change",
+      "actual_status": "possible_change",
+      "expected_assumption_state": "active",
+      "actual_assumption_state": "active",
+      "deduplicated": null,
+      "detail": "Possible change \u2014 please confirm. Your calendar now shows \"Venue booking\" changed from \"booked\" to \"under_review\". \"Host game night\" was based on \"Venue booking is on thursday\". It may affect \"Buy snacks\"."
+    },
+    {
+      "case_id": "a04",
+      "category": "ambiguous",
+      "passed": true,
+      "expected_status": "possible_change",
+      "actual_status": "possible_change",
+      "expected_assumption_state": "active",
+      "actual_assumption_state": "active",
+      "deduplicated": null,
+      "detail": "Possible change \u2014 please confirm. Your calendar now shows \"Insurance approval\" changed from \"approved\" to \"pending_review\". \"Go to physical therapy\" was based on \"Insurance approval is on monday\". It may affect \"Arrange a ride\"."
+    },
+    {
+      "case_id": "a05",
+      "category": "ambiguous",
+      "passed": true,
+      "expected_status": "possible_change",
+      "actual_status": "possible_change",
+      "expected_assumption_state": "active",
+      "actual_assumption_state": "active",
+      "deduplicated": null,
+      "detail": "Possible change \u2014 please confirm. Your calendar now shows \"Car repair\" changed from \"in_progress\" to \"awaiting_parts\". \"Go camping\" was based on \"Car service appointment is on friday\". It may affect \"Buy extra propane\"."
+    },
+    {
+      "case_id": "d01",
+      "category": "duplicate_correction",
+      "passed": true,
+      "expected_status": "needs_review",
+      "actual_status": "needs_review",
+      "expected_assumption_state": "challenged",
+      "actual_assumption_state": null,
+      "deduplicated": true,
+      "detail": "deduplicated=True, open alerts for this decision=1"
+    },
+    {
+      "case_id": "d02",
+      "category": "duplicate_correction",
+      "passed": true,
+      "expected_status": "no_impact",
+      "actual_status": "no_impact",
+      "expected_assumption_state": "restored",
+      "actual_assumption_state": "restored",
+      "deduplicated": null,
+      "detail": "Possible change \u2014 please confirm. Your calendar now shows \"Work presentation\" moved from Sunday, December 20 to Friday, December 18. \"Visit parents Saturday\" was based on \"Work presentation is on Friday, October 16\". It may affect \"Book a train to visit parents\"."
+    }
+  ],
+  "metrics": {
+    "conflict_recall": 1.0,
+    "conflict_precision": 1.0,
+    "false_alert_rate_on_non_conflicting": 0.0,
+    "ambiguous_classified_correctly": 1.0,
+    "overall_pass_rate": 1.0
+  }
+}

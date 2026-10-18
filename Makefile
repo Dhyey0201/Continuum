@@ -3,7 +3,7 @@ VENV := $(ENGINE)/.venv
 PY := $(VENV)/bin/python
 SCENARIO ?= family-trip
 
-.PHONY: help up down logs install dev migrate test lint format contracts bedrock-smoke mcp-smoke deploy-smoke benchmark seed
+.PHONY: help up down logs install dev migrate test lint format contracts bedrock-smoke mcp-smoke deploy-smoke benchmark seed evaluate
 
 help:
 	@echo "up       Start db + engine with Docker Compose"
@@ -21,6 +21,7 @@ help:
 	@echo "deploy-smoke Build the image and check a fresh Compose deployment, then remove it"
 	@echo "benchmark Latency p50/p95 against a running demo engine (ENGINE_URL=..., RUNS=50)"
 	@echo "seed     Reset demo data to a scenario (SCENARIO=family-trip|study-deadline|negative-unrelated-event)"
+	@echo "evaluate Run the 20-case labeled benchmark against a running demo engine (EVAL_URL=...)"
 
 up:
 	docker compose up --build -d
@@ -72,6 +73,10 @@ ENGINE_URL ?= http://localhost:8000
 RUNS ?= 50
 benchmark:
 	$(PY) scripts/benchmark.py --url $(ENGINE_URL) --runs $(RUNS)
+
+EVAL_URL ?= http://localhost:8000/api/v1
+evaluate:
+	$(PY) scripts/run_evaluations.py --url $(EVAL_URL)
 
 seed:
 	@if docker compose ps --status running engine 2>/dev/null | grep -q engine; then \
