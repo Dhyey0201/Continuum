@@ -132,6 +132,32 @@ def test_moving_it_back_clears_the_review(client, auth_headers, family) -> None:
     assert [e["kind"] for e in timeline["entries"]][-1] == "alert_resolved"
 
 
+@pytest.mark.parametrize("old", [None, "2026-10-16"])
+def test_a_calendar_sync_that_repeats_the_quoted_day_raises_nothing(
+    client, auth_headers, family, old
+) -> None:
+    sync = _move("2026-10-16", old=old, n=5, source="mock_calendar")
+
+    impact = _post(client, auth_headers, "/events", sync).json()["impact"]
+
+    assert impact["status"] == "no_impact" and impact["alert_ids"] == []
+    assert _decision(client, auth_headers, family)["assumptions"][0]["state"] == "active"
+    assert _open_alerts(client, auth_headers) == []
+
+
+def test_a_calendar_sync_showing_the_quoted_day_again_clears_the_review(
+    client, auth_headers, family
+) -> None:
+    _post(client, auth_headers, "/events", _change())
+    sync = _move("2026-10-16", old=None, n=6, source="mock_calendar")
+
+    impact = _post(client, auth_headers, "/events", sync).json()["impact"]
+
+    assert "the review was closed" in impact["explanation"]
+    assert _decision(client, auth_headers, family)["assumptions"][0]["state"] == "restored"
+    assert _open_alerts(client, auth_headers) == []
+
+
 def test_same_change_from_two_sources_opens_one_alert(client, auth_headers, family) -> None:
     first = _post(client, auth_headers, "/events", _change()).json()["impact"]
     calendar = _move("2026-10-17", n=4, source="mock_calendar")

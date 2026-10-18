@@ -2,8 +2,10 @@
 
 A fact matches an assumption when a distinctive word of the fact's subject appears in the
 claim. It is a verified change when the fact's old date is one the user's own quote named
-and the new date differs; it reverts a change when it moves back onto a quoted date;
-anything else that matches is only a possible change.
+and the new date differs; it reverts a change when it moves back onto a quoted date, or
+reports a quoted date with no old value (a calendar re-sync of what the user said); a fact
+whose old and new values are equal reports nothing and is skipped; anything else that
+matches is only a possible change.
 """
 
 import re
@@ -58,6 +60,8 @@ def _classify(assumption: Assumption, fact: Fact) -> Match:
             return Match(assumption, fact, Certainty.VERIFIED_CHANGE)
         if new.isoformat() in anchors:
             return Match(assumption, fact, Certainty.VERIFIED_CHANGE, reverts=True)
+    if old is None and new is not None and new.isoformat() in anchors:
+        return Match(assumption, fact, Certainty.VERIFIED_CHANGE, reverts=True)
     return Match(assumption, fact, Certainty.POSSIBLE_CHANGE)
 
 
@@ -74,6 +78,8 @@ def match_facts(facts: list[Fact], assumptions: list[Assumption]) -> list[Match]
         claim_terms = terms(assumption.claim)
         best: Match | None = None
         for fact in facts:
+            if fact.old is not None and fact.old == fact.new:
+                continue  # nothing changed
             about = f"{fact.subject} {fact.field.replace('.', ' ').replace('_', ' ')}"
             if not terms(about) & claim_terms:
                 continue

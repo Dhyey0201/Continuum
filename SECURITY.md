@@ -11,9 +11,9 @@ Continuum is a hackathon prototype that stores **synthetic demo data only**.
 
 | Threat | Control | Checked by |
 |---|---|---|
-| Prompt injection in event or conversation text | Text is stored and quoted as data; no tool or route acts on its content; explanations are templates over stored facts | `test_event_text_is_stored_as_data_not_obeyed`, `test_event_text_is_data_not_instructions` (MCP), `test_prompt_frames_user_text_as_data` |
+| Prompt injection in event or conversation text | Text is stored and quoted as data; no tool or route acts on its content; explanations are templates over stored facts | `test_event_text_is_stored_as_data_not_obeyed`, `test_event_text_is_data_not_instructions` (MCP), `test_prompt_frames_user_text_as_data`, evaluation cases `c14` and `n06` |
 | Invented reasons or evidence | Quotes must be found in the user's text; unsupported reasons, assumptions and edges are dropped | `tests/unit/test_grounding.py`, `test_confirm_rejects_tampered_evidence` |
-| Cross-owner access | Every repository query filters by the token's owner; another owner's IDs return `404` | `test_another_account_can_neither_see_nor_change_my_records` (two real accounts: read, revise, archive, delete, dismiss), `test_other_owners_*` |
+| Cross-owner access | Every repository query filters by the token's owner; another owner's IDs return `404` | `test_another_account_can_neither_see_nor_change_my_records` (two real accounts: read, revise, archive, delete, dismiss), `test_other_owners_*`, evaluation case `n10` (two engines, two accounts, one database) |
 | Unauthenticated MCP use | Bearer check before the MCP SDK runs, re-checked inside each tool; `Host`/`Origin` allowlist against DNS rebinding | `test_requests_without_valid_token_are_401_and_reveal_nothing`, `test_foreign_host_header_is_rejected` |
 | Duplicate writes from retries | Idempotency keys per owner, unique source-event versions, one open alert per change | `test_retried_writes_are_applied_once`, `test_concurrent_retries_under_one_key_store_one_event` (PostgreSQL) |
 | Stale writes from two tabs | `expected_version` optimistic lock, `409 stale_version` | `test_revise_with_a_stale_version_is_409`, `test_concurrent_revisions_of_one_version_let_exactly_one_win` |

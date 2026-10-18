@@ -52,6 +52,59 @@ jobs:
         env:
           PYTHON: python
 
+  evaluate:
+    # The 40 labeled cases (docs/EVALUATION.md) against two real engines, one per account,
+    # sharing one PostgreSQL so the cross-account case is a real second owner.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: continuum
+          POSTGRES_PASSWORD: local_only
+          POSTGRES_DB: continuum
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U continuum -d continuum"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DEMO_MODE: "true"
+      LOG_LEVEL: WARNING
+      DATABASE_URL: postgresql+psycopg://continuum:local_only@localhost:5432/continuum
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e "services/engine[dev]"  # the runner uses httpx
+      - run: alembic upgrade head
+        working-directory: services/engine
+      - name: Start one engine per account
+        working-directory: services/engine
+        run: |
+          DEMO_API_TOKEN=ci-eval-a nohup uvicorn app.main:app --port 8000 > "$RUNNER_TEMP/a.log" 2>&1 &
+          DEMO_API_TOKEN=ci-eval-b DEMO_OWNER_ID=00000000-0000-4000-8000-00000000000b \
+            nohup uvicorn app.main:app --port 8001 > "$RUNNER_TEMP/b.log" 2>&1 &
+          for port in 8000 8001; do
+            timeout 60 bash -c "until curl -sf localhost:$port/api/v1/readyz >/dev/null; do sleep 1; done"
+          done
+      - run: >-
+          python scripts/run_evaluations.py --url http://localhost:8000/api/v1
+          --other-url http://localhost:8001/api/v1 --out "$RUNNER_TEMP/eval-results.json"
+        env:
+          DEMO_API_TOKEN: ci-eval-a
+          EVAL_OTHER_TOKEN: ci-eval-b
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: |
+            ${{ runner.temp }}/eval-results.json
+            ${{ runner.temp }}/a.log
+            ${{ runner.temp }}/b.log
+
   web:
     runs-on: ubuntu-latest
     defaults:

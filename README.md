@@ -4,8 +4,9 @@
 commitments, assumptions, evidence and dependencies, notices when new information invalidates an
 earlier assumption, and lets the user safely revisit the affected plan.
 
-> Status: in development (decision capture, change events, review alerts, versioned revisions, the MCP server and a
-> container deployment verified in CI work; public HTTPS hosting next). The web client is an **Alexa+-style simulation**, not a deployed
+> Status: release candidate. Decision capture, change events, review alerts, versioned revisions, the MCP server, a
+> container deployment and the 40-case labeled evaluation work, and all are checked in CI. Public HTTPS hosting and live
+> Bedrock are not done yet (see [`docs/RELEASE.md`](docs/RELEASE.md)). The web client is an **Alexa+-style simulation**, not a deployed
 > Alexa+ skill or device integration.
 
 ## Repository layout
@@ -98,6 +99,8 @@ What a matched change does (the contradiction policy, deterministic and template
   "Possible change — please confirm"; no state changes. An event dated before the user's own
   statement is never more than a possible change.
 - **Change back to the quoted day**: closes the alerts it caused and restores the assumption.
+  So does a calendar sync that reports the quoted day with no old value.
+- **Nothing changed** (old equals new, or a re-sync repeating the quoted day): no alert.
 - One open alert per decision, assumption and change, however many sources report it.
 
 Endpoints:
@@ -143,7 +146,13 @@ are in [`docs/MCP_COMPATIBILITY.md`](docs/MCP_COMPATIBILITY.md).
 ```bash
 make deploy-smoke   # build the image, start a throwaway stack, check it end to end, remove it
 make benchmark      # p50/p95 latency against a running demo engine
+make evaluate       # the 40 labeled cases against a running demo engine
 ```
+
+- [`docs/EVALUATION.md`](docs/EVALUATION.md): the labeled dataset, how it is scored, and the
+  measured results. It runs in CI against two real accounts.
+- [`docs/RELEASE.md`](docs/RELEASE.md): release-candidate checklist; what is verified, and
+  what is still open.
 
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md): image behaviour, production settings, public
   HTTPS, the one-instance constraint, rollback and token rotation.

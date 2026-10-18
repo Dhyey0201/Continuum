@@ -82,6 +82,8 @@ Measured, not assumed:
 | `make mcp-smoke WRITE=1` against the engine on PostgreSQL | Python SDK | `ok: true`, replay `deduplicated: true` |
 | `make deploy-smoke` (2026-10-17): the Docker image on Compose, journey before and after an engine restart | Python SDK | `ok: true` both times, both protocol versions |
 | A `record_change` whose alert insert fails | Python SDK over HTTP | `internal_error`, nothing saved, the retry succeeds |
+| Release-candidate re-run (2026-10-18): `make mcp-smoke WRITE=1`, then Inspector `tools/list`, `tools/call list_pending_reviews` and a wrong token | Python SDK, MCP Inspector CLI 2.9.0 | all succeeded; the wrong token got `401`; sanitized output in `docs/release/` |
+| Inspector `tools/list --strict` schema check | MCP Inspector CLI 2.9.0 | 0 errors, 2 warnings: `explain_decision`'s output `DiffEntry.old`/`new` accept any value, as the contract defines them |
 
 Not yet verified: the endpoint over public HTTPS, and a live Bedrock-backed
 `propose_decision` (the demo uses the labelled `deterministic_demo` extraction until AWS

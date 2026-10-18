@@ -1,0 +1,15 @@
+{"step": "auth_denied", "ok": true, "status": 401}
+{"step": "connect", "mode": "legacy", "protocol": "2025-11-25", "server": "name='continuum' title='Continuum decision memory' version='0.1.0' description=None website_url=None icons=None"}
+{"step": "tools/list", "count": 8, "tools": ["continuum.propose_decision", "continuum.confirm_decision", "continuum.record_change", "continuum.get_impacted_decisions", "continuum.explain_decision", "continuum.revise_decision", "continuum.list_pending_reviews", "continuum.dismiss_review"], "ms": 12.5}
+{"step": "tools/call", "tool": "continuum.list_pending_reviews", "error": false, "keys": ["items"], "ms": 217.4}
+{"step": "connect", "mode": "auto", "protocol": "2026-07-28", "server": "name='continuum' title='Continuum decision memory' version='0.1.0' description=None website_url=None icons=None"}
+{"step": "tools/list", "count": 8, "tools": ["continuum.propose_decision", "continuum.confirm_decision", "continuum.record_change", "continuum.get_impacted_decisions", "continuum.explain_decision", "continuum.revise_decision", "continuum.list_pending_reviews", "continuum.dismiss_review"], "ms": 5.4}
+{"step": "tools/call", "tool": "continuum.list_pending_reviews", "error": false, "keys": ["items"], "ms": 138.6}
+{"step": "tools/call", "tool": "continuum.propose_decision", "error": false, "keys": ["assumptions", "commitments", "confidence", "decision", "edges", "extraction", "input_text", "proposal_id", "questions", "schema_version", "stated_reasons", "time_mentions", "timezone", "warnings"], "ms": 24.6}
+{"step": "tools/call", "tool": "continuum.confirm_decision", "error": false, "keys": ["assumptions", "commitments", "decision", "edges", "evidence", "open_alert_ids"], "ms": 24.2}
+{"step": "tools/call", "tool": "continuum.record_change", "error": false, "keys": ["deduplicated", "event_id", "impact"], "ms": 42.4}
+{"step": "tools/call", "tool": "continuum.record_change", "error": false, "keys": ["deduplicated", "event_id", "impact"], "ms": 3.3}
+{"step": "replay", "deduplicated": true}
+{"step": "tools/call", "tool": "continuum.list_pending_reviews", "error": false, "keys": ["items"], "ms": 184.2}
+{"step": "tools/call", "tool": "continuum.explain_decision", "error": false, "keys": ["current_version", "decision_id", "entries"], "ms": 11.9}
+{"step": "result", "ok": true}

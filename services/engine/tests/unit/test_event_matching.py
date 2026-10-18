@@ -39,6 +39,28 @@ def test_date_change_from_an_unquoted_day_is_only_possible() -> None:
     assert match.certainty == Certainty.POSSIBLE_CHANGE
 
 
+def test_a_quoted_day_reported_without_an_old_value_agrees_with_the_user() -> None:
+    [match] = match_facts(
+        [fact("presentation.date", "Work presentation", None, "2026-10-16")], [PRESENTATION]
+    )
+    assert (match.certainty, match.reverts) == (Certainty.VERIFIED_CHANGE, True)
+
+
+def test_a_fact_whose_value_did_not_change_matches_nothing() -> None:
+    unchanged = [
+        fact("presentation.date", "Work presentation", "2026-10-16", "2026-10-16"),
+        fact("presentation.status", "Work presentation", "confirmed", "confirmed"),
+    ]
+    assert match_facts(unchanged, [PRESENTATION]) == []
+
+
+def test_an_unquoted_day_without_an_old_value_is_only_possible() -> None:
+    [match] = match_facts(
+        [fact("presentation.date", "Work presentation", None, "2026-10-19")], [PRESENTATION]
+    )
+    assert match.certainty == Certainty.POSSIBLE_CHANGE
+
+
 def test_status_change_is_possible_not_verified() -> None:
     writing = assumption("Writing center appointment is Thursday, October 15 at 2pm")
     [match] = match_facts(
