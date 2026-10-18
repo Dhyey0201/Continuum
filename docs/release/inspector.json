@@ -1,0 +1,124 @@
+{
+  "client": "@modelcontextprotocol/inspector 2.9.0 --cli, --transport http (TypeScript SDK; independent of this codebase)",
+  "server": "local engine, 2026-10-18, demo account after the 40-case evaluation run",
+  "note": "Summarized from the raw CLI output: tool schemas and all but the first review item are left out. The bearer token was passed with --header and appears nowhere here.",
+  "tools_list": {
+    "exit_code": 0,
+    "count": 8,
+    "tools": [
+      {
+        "name": "continuum.propose_decision",
+        "title": "Propose a decision",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "has_output_schema": true
+      },
+      {
+        "name": "continuum.confirm_decision",
+        "title": "Confirm a proposed decision",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "has_output_schema": true
+      },
+      {
+        "name": "continuum.record_change",
+        "title": "Record a change",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "has_output_schema": true
+      },
+      {
+        "name": "continuum.get_impacted_decisions",
+        "title": "Get an event's impact",
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        },
+        "has_output_schema": true
+      },
+      {
+        "name": "continuum.explain_decision",
+        "title": "Explain a decision",
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        },
+        "has_output_schema": true
+      },
+      {
+        "name": "continuum.revise_decision",
+        "title": "Revise a decision",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "has_output_schema": true
+      },
+      {
+        "name": "continuum.list_pending_reviews",
+        "title": "List pending reviews",
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        },
+        "has_output_schema": true
+      },
+      {
+        "name": "continuum.dismiss_review",
+        "title": "Dismiss a review",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "has_output_schema": true
+      }
+    ],
+    "strict_schema_check": "0 errors, 2 warnings: continuum.explain_decision outputSchema DiffEntry.old and DiffEntry.new accept any value (contract types them as free-form)"
+  },
+  "tools_call_list_pending_reviews": {
+    "exit_code": 0,
+    "isError": false,
+    "items": 125,
+    "first_item_keys": [
+      "certainty",
+      "created_at",
+      "decision_id",
+      "decision_title",
+      "event_id",
+      "id",
+      "impacted",
+      "new_evidence",
+      "original_evidence",
+      "reason",
+      "severity",
+      "state",
+      "updated_at"
+    ],
+    "first_item_certainty": "possible_change"
+  },
+  "wrong_token": {
+    "exit_code": 3,
+    "output": {
+      "error": {
+        "code": "auth_required",
+        "message": "Interactive OAuth requires a TTY on stdin or stderr (or MCP_AUTO_OPEN_ENABLED=true). For CI/non-interactive runs use --stored-auth-only."
+      }
+    },
+    "meaning": "the server answered 401; Inspector then wants to start OAuth, which this server does not offer"
+  }
+}

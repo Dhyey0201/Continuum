@@ -21,7 +21,7 @@ help:
 	@echo "deploy-smoke Build the image and check a fresh Compose deployment, then remove it"
 	@echo "benchmark Latency p50/p95 against a running demo engine (ENGINE_URL=..., RUNS=50)"
 	@echo "seed     Reset demo data to a scenario (SCENARIO=family-trip|study-deadline|negative-unrelated-event)"
-	@echo "evaluate Run the 20-case labeled benchmark against a running demo engine (EVAL_URL=...)"
+	@echo "evaluate Run the 40 labeled cases against a running demo engine (EVAL_URL=...; EVAL_OTHER_URL=... adds the cross-account case)"
 
 up:
 	docker compose up --build -d
@@ -76,7 +76,7 @@ benchmark:
 
 EVAL_URL ?= http://localhost:8000/api/v1
 evaluate:
-	$(PY) scripts/run_evaluations.py --url $(EVAL_URL)
+	$(PY) scripts/run_evaluations.py --url $(EVAL_URL) $(if $(EVAL_OTHER_URL),--other-url $(EVAL_OTHER_URL))
 
 seed:
 	@if docker compose ps --status running engine 2>/dev/null | grep -q engine; then \
