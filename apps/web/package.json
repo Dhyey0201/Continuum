@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "generate:api": "openapi-typescript ../../packages/contracts/openapi.yaml -o src/lib/api/schema.d.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:integration": "playwright test -c playwright.integration.config.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",

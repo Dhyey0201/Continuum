@@ -91,3 +91,12 @@ export function applyProposalEdits(graph: DecisionGraph, proposal: DecisionPropo
     ),
   };
 }
+
+type EventRequest = components["schemas"]["EventRequest"];
+
+/** The synthetic change event a scenario fixture sends after its decision is saved. */
+export function findChangeFixture(scenario: string): EventRequest | null {
+  const fixture = loadFixtures().find((candidate) => candidate.scenario === scenario);
+  const step = fixture?.steps.find((candidate) => candidate.id === "change");
+  return step ? (step.request.body as EventRequest) : null;
+}

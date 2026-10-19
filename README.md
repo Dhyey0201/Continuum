@@ -41,6 +41,32 @@ make test
 
 The integration tests need PostgreSQL with migrations applied; without it they are skipped.
 
+## Run the demo
+
+Run the engine in demo mode (`DEMO_MODE=true` and a `DEMO_RESET_KEY` in `.env`). Then start
+the web app with the same `DEMO_API_TOKEN` and `DEMO_RESET_KEY` in `apps/web/.env.local`:
+
+```bash
+make dev                                  # engine on :8000
+cd apps/web && npm install && npm run dev # web on :3000
+```
+
+Open `http://localhost:3000/demo`:
+
+1. **Clear demo data**, then capture "I'm visiting my parents Saturday, since my
+   presentation is Friday…" on Home and save it.
+2. Back on `/demo`, **Send the change** under "Friday became Saturday". The decision now
+   needs review. Send it again to show that the replay is stored once.
+3. Open **Reviews** to compare the original quote with the new evidence, then **Review
+   decision** and revise the decision to Sunday. The review closes and the history shows
+   version 2.
+4. "Maybe rescheduled" shows a possible change that you can dismiss with a reason.
+   "Unrelated event" raises nothing.
+
+Every scenario's text and facts come from `packages/contracts/fixtures` and are synthetic.
+`make web-integration` runs this journey in a browser against the running engine. CI runs
+it on every pull request.
+
 ## API contracts
 
 [`packages/contracts`](packages/contracts) holds the OpenAPI spec, JSON Schemas and scenario

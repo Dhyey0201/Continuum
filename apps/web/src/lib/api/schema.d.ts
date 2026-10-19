@@ -497,9 +497,10 @@ export interface components {
         DemoResetRequest: {
             /**
              * Scenario
+             * @description "empty" removes all demo data without seeding a decision
              * @enum {string}
              */
-            scenario: "family-trip" | "study-deadline" | "negative-unrelated-event";
+            scenario: "family-trip" | "study-deadline" | "negative-unrelated-event" | "empty";
         };
         /** DiffEntry */
         DiffEntry: {
@@ -1155,6 +1156,15 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

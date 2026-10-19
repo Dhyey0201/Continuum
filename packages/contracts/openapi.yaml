@@ -1155,7 +1155,9 @@ components:
           - family-trip
           - study-deadline
           - negative-unrelated-event
+          - empty
           title: Scenario
+          description: '"empty" removes all demo data without seeding a decision'
       additionalProperties: false
       type: object
       required:

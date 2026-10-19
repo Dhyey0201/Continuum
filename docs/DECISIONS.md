@@ -33,7 +33,7 @@ Monday → Wednesday → Sunday walkthrough (master spec §1.4):
 | Decision Graph | `/graph` | **Live** | Reads `GET /graph`, optionally scoped to one decision. React Flow canvas (`DependencyGraph`) plus a plain-text edge list as the keyboard/screen-reader alternative (master spec §8.3). Layout is a fixed 4-column arrangement by node kind — no auto-layout library, no animation, per §12.2's catch-up guidance. |
 | What Changed? (Reviews) | `/reviews` | **Live** | Reads `GET /alerts?state=open`. `ImpactReview` cards show the original vs. new evidence quote side by side, severity/certainty, and the impacted nodes. Dismiss needs a reason and calls `POST /alerts/{id}/dismiss`. |
 | Trust Center | `/settings` | **Stub** | Privacy/consent copy is in place; the controls are visually present but marked "Coming soon" — nothing here is wired to a real toggle yet. |
-| Demo controls | `/demo` | **Stub** | Scenario-switch buttons are placeholders; real scripted time/event injection is Day 5+ scope. |
+| Demo controls | `/demo` | **Live** | Not in the nav; for rehearsals and the demo. **Clear demo data** empties the account. **Load scenario** resets it to a fixture's saved decision (`POST /demo/reset`, with the reset key held server-side). **Send the change** posts that fixture's change event to the real `POST /events`, stamped with the time of the click, and shows the impact. Sending again from the same page is a replay, and the page shows that the engine deduplicated it. Checked against the real engine by `tests/integration` (added by Dhyey, 2026-10-19; for Ancy's review). |
 
 Decision Details also gained, this round: a "needs review" banner linking to `/reviews` when
 `open_alert_ids` is non-empty; a **Revise** panel (`RevisionForm`) that patches title,

@@ -94,6 +94,15 @@ def test_reset_replaces_previous_scenario(demo: TestClient, auth_headers: dict) 
     assert [item["title"] for item in items] == ["Finish essay draft by Wednesday night"]
 
 
+def test_reset_to_empty_leaves_no_decisions_or_reviews(
+    demo: TestClient, auth_headers: dict
+) -> None:
+    _reset(demo, "family-trip")
+    _reset(demo, "empty")
+    assert demo.get("/api/v1/decisions", headers=auth_headers).json()["items"] == []
+    assert demo.get("/api/v1/alerts", headers=auth_headers).json()["items"] == []
+
+
 @pytest.mark.parametrize("scenario", ["family-trip", "study-deadline"])
 def test_confirm_returns_fixture_shape(
     client: TestClient, auth_headers: dict, scenario: str

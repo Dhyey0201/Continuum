@@ -84,8 +84,16 @@ def wipe_owner(session: Session, owner_id: uuid.UUID) -> None:
         session.execute(delete(model).where(model.owner_id == owner_id))
 
 
-def reset_scenario(session: Session, owner_id: uuid.UUID, name: str) -> uuid.UUID:
-    """Replace all of the owner's data with the scenario's confirmed decision."""
+EMPTY = "empty"  # no decisions: for a demo that starts by capturing one
+
+
+def reset_scenario(session: Session, owner_id: uuid.UUID, name: str) -> uuid.UUID | None:
+    """Replace all of the owner's data with the scenario's confirmed decision, or nothing."""
+    if name == EMPTY:
+        wipe_owner(session, owner_id)
+        ensure_owner(session, owner_id)
+        session.commit()
+        return None
     scenario = SCENARIOS[name]
     candidate = scripted_candidate(scenario.text)
     assert candidate is not None  # noqa: S101 — scripted texts are constants

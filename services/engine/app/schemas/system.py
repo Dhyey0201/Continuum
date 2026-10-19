@@ -1,5 +1,7 @@
 from typing import Literal
 
+from pydantic import Field
+
 from app.schemas.common import ContractModel
 
 
@@ -25,4 +27,6 @@ class Readiness(ContractModel):
 
 
 class DemoResetRequest(ContractModel):
-    scenario: Literal["family-trip", "study-deadline", "negative-unrelated-event"]
+    scenario: Literal["family-trip", "study-deadline", "negative-unrelated-event", "empty"] = Field(
+        description='"empty" removes all demo data without seeding a decision'
+    )
