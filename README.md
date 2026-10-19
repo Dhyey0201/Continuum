@@ -9,6 +9,44 @@ earlier assumption, and lets the user safely revisit the affected plan.
 > Bedrock are not done yet (see [`docs/RELEASE.md`](docs/RELEASE.md)). The web client is an **Alexa+-style simulation**, not a deployed
 > Alexa+ skill or device integration.
 
+## Using the app
+
+A first-time user, with no tutorial, in under three minutes:
+
+1. **Home** (`/`) — type what you decided and why (or pick a sample sentence). Continuum
+   drafts the decision, its assumption and a commitment, each with the exact quote it came
+   from. Nothing is saved until you press **Save decision**.
+2. **Decisions** (`/decisions`) and a **decision's own page** — every confirmed decision,
+   its assumptions, commitments and the evidence behind each one, in plain language.
+3. **Graph** (`/graph`) — the same decision as a dependency map: commitment → decision →
+   assumption, with evidence nodes attached. Click a node to inspect it.
+4. **Reviews** (`/reviews`) — when something the decision depended on changes, the card here
+   shows the original quote next to the new one, says what might be affected, and never
+   claims more certainty than the engine actually has ("possible change — please confirm"
+   vs. a confirmed one). **Dismiss** needs a reason; **Review decision** opens a **Revise**
+   panel that patches the decision as a new version, keeping the old one in its history.
+5. **Trust Center** (`/settings`) — capture and privacy posture (controls here are still a
+   static preview, not wired to a real toggle yet).
+
+The Home page also has an independent **"see it work through the real MCP server"** panel —
+a second, real client call to the same engine, over the actual Streamable HTTP MCP transport,
+not REST relabelled. See [`docs/MCP_COMPATIBILITY.md`](docs/MCP_COMPATIBILITY.md).
+
+`/demo` drives this whole journey against the real engine for rehearsal; see "Run the demo"
+below. `docs/DECISIONS.md` has the full per-screen status (what's real, what's still a stub)
+and `docs/DEMO_SCRIPT.md` is the rehearsed walkthrough with timings.
+
+### Accessibility
+
+Every screen is keyboard-operable with a visible focus ring; the graph has a plain-text list
+of the same nodes and edges as an alternative to the canvas (`<details>` under it); nothing
+animates, so `prefers-reduced-motion` has nothing to turn off; headings nest correctly for
+screen readers; color is never the only signal (status badges carry text, not just a color).
+Voice input is an explicitly optional convenience, not a requirement — there's no microphone
+icon to break on a browser that lacks it, because typing is the one path every feature works
+through. None of this has been checked with an actual screen reader or on a real mobile
+device yet; both are listed as open in `docs/RELEASE.md`.
+
 ## Repository layout
 
 ```text

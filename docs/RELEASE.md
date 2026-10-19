@@ -17,6 +17,8 @@ Each line was actually checked. Open items say what they are waiting for.
 | Latency | `make benchmark` | [`PERFORMANCE.md`](PERFORMANCE.md) (2026-10-17) |
 | Security controls | the threat → control → test table | [`../SECURITY.md`](../SECURITY.md) |
 | CI on every pull request | jobs `engine`, `deploy-smoke`, `evaluate`, `web`, `integration` | must be green before the merge |
+| Ancy's sign-off on evaluation cases `c09`–`d05` (2026-10-19) | Independently re-ran `make evaluate` (all 40, including the cross-account case via a second local engine instance) and read every one of Dhyey's 20 cases in `scripts/run_evaluations.py` | 40/40, both the shared run and my own independent one; no changes requested |
+| Ancy's review of Demo Controls (`/demo`) and `tests/integration` (2026-10-19) | Read `demo-controls.tsx`, both API routes, and the integration spec; ran `make web-integration` myself against the real engine | 4/4; consistent with my existing conventions (styling, `aria-live`, error handling) — no changes requested |
 
 The proof logs have been checked for secrets. They contain no tokens or passwords, and
 only synthetic demo data.
@@ -27,10 +29,8 @@ only synthetic demo data.
 |---|---|---|
 | MCP endpoint on public HTTPS, then `make mcp-smoke` and Inspector against that URL | Dhyey | a go-ahead to expose it and a choice of host or tunnel ([`DEPLOYMENT.md`](DEPLOYMENT.md#public-https)) |
 | A live Bedrock `propose_decision`, with latency and token counts (`make bedrock-smoke`) | Dhyey | working AWS credentials and model access |
-| Ancy's sign-off on evaluation cases `c09`–`d05` | Ancy | — |
-| Ancy's review of Demo Controls (`/demo`) and `tests/integration`, which Dhyey added in her area | Ancy | — |
-| Demo video, under 3 minutes, public | Ancy | — |
-| Devpost text, product feedback, friction log | Ancy, with Dhyey's review | — |
+| Demo video, under 3 minutes, public | Ancy | an actual recording session — `docs/DEMO_SCRIPT.md` is the rehearsed script, not the video |
+| Devpost text, product feedback, friction log | Ancy, with Dhyey's review | Dhyey's review of `docs/DEVPOST_SUBMISSION.md` and `docs/PRODUCT_FEEDBACK.md` (both drafted 2026-10-19) |
 | Eligibility confirmed in writing for both teammates | both | the organizers |
 
 ## Tag the release
