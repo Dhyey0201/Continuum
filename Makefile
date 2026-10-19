@@ -3,7 +3,7 @@ VENV := $(ENGINE)/.venv
 PY := $(VENV)/bin/python
 SCENARIO ?= family-trip
 
-.PHONY: help up down logs install dev migrate test lint format contracts bedrock-smoke mcp-smoke deploy-smoke benchmark seed evaluate
+.PHONY: help up down logs install dev migrate test lint format contracts bedrock-smoke mcp-smoke deploy-smoke benchmark seed evaluate web-integration
 
 help:
 	@echo "up       Start db + engine with Docker Compose"
@@ -20,7 +20,8 @@ help:
 	@echo "mcp-smoke Check a running MCP endpoint (MCP_URL=..., WRITE=1 runs the demo journey)"
 	@echo "deploy-smoke Build the image and check a fresh Compose deployment, then remove it"
 	@echo "benchmark Latency p50/p95 against a running demo engine (ENGINE_URL=..., RUNS=50)"
-	@echo "seed     Reset demo data to a scenario (SCENARIO=family-trip|study-deadline|negative-unrelated-event)"
+	@echo "seed     Reset demo data to a scenario (SCENARIO=family-trip|study-deadline|negative-unrelated-event|empty)"
+	@echo "web-integration Browser tests of the web app against a running demo engine (DEMO_API_TOKEN, DEMO_RESET_KEY)"
 	@echo "evaluate Run the 40 labeled cases against a running demo engine (EVAL_URL=...; EVAL_OTHER_URL=... adds the cross-account case)"
 
 up:
@@ -84,3 +85,6 @@ seed:
 	else \
 		cd $(ENGINE) && .venv/bin/python -m app.seed $(SCENARIO); \
 	fi
+
+web-integration:
+	cd apps/web && npm run test:integration
