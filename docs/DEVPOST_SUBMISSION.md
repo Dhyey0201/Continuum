@@ -1,9 +1,8 @@
 # Devpost submission draft
 
-Draft only — not submitted. Needs Dhyey's review before it goes anywhere near the Devpost
-form (master spec §12: "Devpost text, product feedback, friction log | Ancy, with Dhyey's
-review"). Every status claim below is checked against `docs/RELEASE.md` as of 2026-10-19;
-re-check it isn't stale before actually submitting.
+Draft only — not submitted. Reviewed by Dhyey on 2026-10-19 (see `docs/RELEASE.md`).
+Every status claim below is checked against `docs/RELEASE.md` as of 2026-10-19; re-check it
+isn't stale before actually submitting.
 
 ## Title
 
@@ -21,30 +20,40 @@ simulation, and (pending working AWS credentials) Bedrock-powered extraction.
 
 1. **Problem and audience.** Reminder apps store *what*; they don't store *why*, so they
    can't tell you when *why* stops being true. One concrete scenario: a trip planned around
-   a presentation date; the presentation moves; nothing notices until it's too late. Audience
-   per master spec §1.2: busy students and working adults, not every domain.
+   a presentation date; the presentation moves; nothing notices until it's too late. The
+   audience is busy students and working adults, not every domain.
 2. **Why regular reminders fall short.** The decision dependency model: Decision
-   DEPENDS_ON Assumption; Commitment DEPENDS_ON Decision. A contradiction event walks that
-   graph to find what's actually affected, instead of flat keyword matching.
+   DEPENDS_ON Assumption; Commitment DEPENDS_ON Decision. A change event is matched to an
+   assumption, then the engine walks that graph to find what's actually affected. Only
+   stated, user-confirmed edges count, and the walk is capped at depth 4 and 100 nodes.
 3. **Live demonstration.** Capture → source-backed graph → a change event → the review card
    with before/after evidence → a user-confirmed revision → the cited timeline. Plus the
    negative case: an unrelated change raises nothing. See `docs/DEMO_SCRIPT.md`.
 4. **Technical implementation.** Real MCP server, Streamable HTTP, protocol 2025-11-25 and
    2026-07-28, 8 tools, independently checked with MCP Inspector (`docs/MCP_COMPATIBILITY.md`).
    Deterministic contradiction policy, not vector search (`services/engine/app/services/
-   contradiction.py`). Versioned revisions with optimistic locking. Owner-scoped everywhere;
-   checked with two real accounts attempting each other's data (`SECURITY.md`).
+   contradiction.py`): a verified date change that breaks the plan's order needs review, a
+   possible change only asks the user to confirm, and a change back to the quoted day closes
+   the review. Versioned revisions with optimistic locking. Owner-scoped everywhere;
+   checked with two real accounts attempting each other's data (`SECURITY.md`). Bedrock
+   extraction uses the Converse API with one forced tool, and quotes and dates are grounded
+   in code against the user's own words; it is built and tested against botocore's service
+   model, but not yet called live.
 5. **Privacy and limitations.** Nothing saved without explicit confirmation. Synthetic demo
-   data only. Mock calendar connector, not a real calendar integration. No native Alexa+
+   data only. Calendar changes are synthetic events (source `mock_calendar`), sent from Demo
+   Controls or the `record_change` tool; there is no real calendar connector. No native Alexa+
    device integration — a simulation, stated as such everywhere it could be mistaken for one.
    No purchases or external actions; commitments are app-owned reminders only.
 6. **Testing and actual recorded metrics.** 40 labeled cases, 40/40 on 2 independent runs
-   (conflict recall 1.00, precision 1.00, false alert rate 0.00 — `docs/EVALUATION.md`).
-   Measured latency, not estimated (`docs/PERFORMANCE.md`). A reproducible deploy-smoke test
-   and a chaos/failure-injection suite (`SECURITY.md`).
+   (conflict recall 1.00, precision 1.00, false alert rate 0.00 — `docs/EVALUATION.md`),
+   and again in CI on every pull request. A browser test runs the whole demo against the real
+   engine in CI. Measured latency, not estimated (`docs/PERFORMANCE.md`). A reproducible
+   deploy-smoke test, and failure-injection tests showing that a database failure mid-write
+   saves nothing (`SECURITY.md`).
 7. **Team contributions.** Ancy: product, `apps/web`, evaluation dataset (20 of 40 cases),
-   demo script. Dhyey: `services/engine`, MCP server, DB, deployment, security hardening,
-   the other 20 eval cases. Both: joint review of the other's area before merge.
+   demo script. Dhyey: `services/engine`, MCP server, DB, Bedrock adapter, deployment,
+   security hardening, the other 20 eval cases and the CI evaluation job, Demo Controls and
+   the browser integration tests. Both: joint review of the other's area before merge.
 8. **What's next.** Public HTTPS for the MCP endpoint; a live Bedrock-backed extraction call
    once AWS credentials work; a real usability study beyond the two of us; Archive/Delete in
    the frontend (the engine already supports both).

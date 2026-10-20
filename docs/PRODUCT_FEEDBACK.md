@@ -1,8 +1,8 @@
 # Product feedback
 
-Ancy's side. Dhyey's Bedrock/AWS and Python MCP SDK feedback belongs in his own section
-below, or in `docs/MCP_COMPATIBILITY.md` / `docs/DEPLOYMENT.md`, where some of it already
-lives. Each entry follows the master spec §17.5 template. Honest answers, not a sales pitch.
+Ancy's tools first, then Dhyey's (the MCP Python SDK, MCP Inspector and Amazon Bedrock).
+Each entry uses the same template: goal, onboarding, what worked, friction, workaround,
+requested fix, whether we'd use it again, evidence. Honest answers, not a sales pitch.
 
 ## @modelcontextprotocol/sdk (TypeScript), 1.32.1
 
@@ -103,10 +103,94 @@ serializes them. Minor, but caused a few `?? []` guards that wouldn't otherwise 
 
 **Would use again?** Yes.
 
-## General note on AWS/Bedrock and the Python MCP SDK
+## MCP Python SDK (`mcp`), 2.3.0
 
-Both are Dhyey's side of the stack. His feedback on `mcp` 2.3.0 (the rename of `isError`/
-`structuredContent` to snake_case between SDK versions, and `ToolError`'s message prefix) is
-in `docs/FRICTION_LOG.md`. Bedrock feedback is blocked on the same open item named in
-`docs/RELEASE.md`: AWS credentials that actually work locally. Neither is restated here to
-avoid two people describing the same tool differently in two documents.
+**Goal:** serve the engine's eight tools over Streamable HTTP at `/mcp`, in the same process
+as the REST API and calling the same service functions, so MCP and REST can't drift apart.
+
+**Onboarding:** defining tools was quick. Most of the work was mounting the Streamable
+HTTP app inside the existing FastAPI app, with the bearer-token check in front of it, and
+getting the session lifecycle right.
+
+**Worked well:** tool input and output schemas come straight from the Pydantic contract
+models, so `tools/list` publishes exactly the schemas the REST API uses. Both protocol
+versions (`2025-11-25` through `initialize`, `2026-07-28` through `server/discover`) work
+without any code of ours. Tool annotations (`readOnlyHint`, `idempotentHint`) are a single
+argument.
+
+**Friction:**
+- 2.x renamed the result fields to snake_case (`is_error`, `structured_content`), and
+  the 1.x examples we followed raised `AttributeError`. Severity 1.
+- A raised `ToolError` reaches the client prefixed with "Error executing tool <name>: ", so
+  clients can't read the error code at the start of the message. Severity 1.
+
+**Workaround:** use the snake_case names; check error codes with substring matches.
+
+**Requested fix:** put the field rename at the top of the 2.x migration notes; document the
+`ToolError` prefix, or return the raw message in a separate field.
+
+**Would use again?** Yes. Both the Python client tests and two independent TypeScript
+clients (Ancy's web client and MCP Inspector) worked against it with no changes on the
+server side.
+
+**Evidence:** `services/engine/app/mcp/server.py`, `services/engine/tests/mcp`,
+`docs/MCP_COMPATIBILITY.md`; PR #11.
+
+## MCP Inspector CLI, 2.9.0
+
+**Goal:** an independent check of the server, written by someone else in another language:
+`tools/list`, `tools/call`, `resources/read`, and refusal of a wrong token.
+
+**Worked well:** `--cli` mode prints JSON that is easy to keep as proof
+(`docs/release/inspector.json`). `--strict` found two real schema warnings: `DiffEntry.old`
+and `new` in `explain_decision` accept any value. We kept them on purpose, because typing
+them would change the frozen contract.
+
+**Friction:** with a wrong bearer token in a non-interactive shell, the Inspector tried to
+start interactive OAuth and failed with "Interactive OAuth requires a TTY…", so the
+server's `401` never appeared. Severity 2: it made a passing security check look broken.
+
+**Workaround:** add `--stored-auth-only`; the `401` body then shows.
+
+**Requested fix:** don't start OAuth when the user passed an `Authorization` header, or
+print the `401` before trying.
+
+**Would use again?** Yes. It is the quickest way to show that a server works for clients
+other than its own.
+
+**Evidence:** `docs/MCP_COMPATIBILITY.md` (validation results), `docs/release/inspector.json`.
+
+## Amazon Bedrock (Converse API through `boto3` 1.43.112)
+
+Not called live yet: we don't have working AWS credentials and model access. Everything
+below is from building and testing the adapter against botocore's own service model, not
+from a live model, and we don't claim a live result.
+
+**Goal:** draft a decision proposal from the user's words with one Converse call that must
+answer through a single forced tool (`toolChoice`) whose input schema mirrors the proposal.
+Code then checks every quote and date against the user's text before anything is shown.
+
+**Worked well:** botocore's `Stubber` validates each request against the real Bedrock
+Runtime service model, so a mistake in the `toolConfig` shape fails a unit test with no
+credentials and no cost. `usage` and `stopReason` in the response give token counts and a
+clear "answered in text instead of the tool" signal. The adapter handles throttling, access
+denied and timeouts as one safe "unavailable" error.
+
+**Friction:** the docs don't say clearly which JSON Schema features `toolSpec.inputSchema`
+accepts across models. To be safe, we inline Pydantic's `$defs`/`$ref` output into one
+self-contained schema before sending it (checked by `test_tool_schema_is_self_contained`).
+Severity 2. Model access is also per region and per model, and requested separately in the
+console, which is the step we are still blocked on.
+
+**Workaround:** inline `$ref`s in code; keep a deterministic demo mode, clearly labelled
+`deterministic_demo`, so the product works without Bedrock.
+
+**Requested fix:** one page listing which JSON Schema features `toolSpec.inputSchema`
+supports per model (`$ref`, `anyOf`, `maxItems`), and an error that names an unsupported
+one.
+
+**Would use again?** Yes, based on the adapter work. We'll update this entry with measured
+latency and token counts after the first live call (`make bedrock-smoke`).
+
+**Evidence:** `services/engine/app/services/bedrock.py`,
+`services/engine/tests/unit/test_bedrock_adapter.py`; PR #5.
