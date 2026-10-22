@@ -3,7 +3,7 @@ VENV := $(ENGINE)/.venv
 PY := $(VENV)/bin/python
 SCENARIO ?= family-trip
 
-.PHONY: help up down logs install dev migrate test lint format contracts bedrock-smoke mcp-smoke deploy-smoke benchmark seed evaluate web-integration
+.PHONY: help up down logs install dev migrate test lint format contracts bedrock-smoke bedrock-journey mcp-smoke deploy-smoke benchmark seed evaluate web-integration
 
 help:
 	@echo "up       Start db + engine with Docker Compose"
@@ -16,7 +16,8 @@ help:
 	@echo "lint     Ruff lint + format check"
 	@echo "format   Apply Ruff formatting"
 	@echo "contracts Regenerate packages/contracts from engine models"
-	@echo "bedrock-smoke One live Bedrock extraction with a sanitized trace"
+	@echo "bedrock-smoke Live Bedrock extraction, sanitized trace (BEDROCK_RUNS=3 runs 5 synthetic sentences each)"
+	@echo "bedrock-journey Live Bedrock drafts through a running engine, then a change that must open a review"
 	@echo "mcp-smoke Check a running MCP endpoint (MCP_URL=..., WRITE=1 runs the demo journey)"
 	@echo "deploy-smoke Build the image and check a fresh Compose deployment, then remove it"
 	@echo "benchmark Latency p50/p95 against a running demo engine (ENGINE_URL=..., RUNS=50)"
@@ -61,7 +62,10 @@ contracts:
 	$(PY) scripts/export_contracts.py
 
 bedrock-smoke:
-	$(PY) scripts/bedrock_smoke.py
+	$(PY) scripts/bedrock_smoke.py $(if $(BEDROCK_RUNS),--runs $(BEDROCK_RUNS))
+
+bedrock-journey:
+	$(PY) scripts/bedrock_journey.py
 
 MCP_URL ?= http://localhost:8000/mcp
 mcp-smoke:

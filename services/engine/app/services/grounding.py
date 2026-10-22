@@ -3,6 +3,7 @@
 Deterministic rules (spec §7.1):
 - every quote must appear in the user's text; it becomes an `EvidenceSpan` with real offsets
 - a reason, or a stated edge, without a findable quote is dropped or downgraded to suggested
+- an assumption quoted inside a stated reason is a stated dependency of the decision
 - a date may only be used if one of the grounded time mentions resolves to that calendar day
 - any quote that cannot be found lowers confidence to `low`
 
@@ -14,7 +15,7 @@ from datetime import date, datetime
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from app.schemas.common import Confidence, EdgeStatus, EvidenceSpan
+from app.schemas.common import Confidence, EdgeStatus, EvidenceSpan, Relation
 from app.schemas.proposal import (
     DecisionProposal,
     ExtractionInfo,
@@ -116,6 +117,50 @@ class _Grounder:
         return moment.astimezone(ZoneInfo("UTC"))
 
 
+def _state_reason_dependencies(
+    edges: list[ProposedEdge],
+    reasons: list[ProposedReason],
+    assumptions: list[ProposedAssumption],
+) -> None:
+    """The decision DEPENDS_ON an assumption the user quoted inside their own stated reason.
+
+    "since my presentation is Friday" states the link even when the model marks it as only
+    suggested, or leaves it out. The reason's quote becomes the link's evidence.
+    """
+    for assumption in assumptions:
+        quoted = assumption.evidence_span
+        if quoted is None:
+            continue
+        reason = next(
+            (
+                r
+                for r in reasons
+                if r.evidence_span.start <= quoted.start and quoted.end <= r.evidence_span.end
+            ),
+            None,
+        )
+        if reason is None:
+            continue
+        stated = ProposedEdge(
+            from_ref="decision",
+            relation=Relation.DEPENDS_ON,
+            to_ref=assumption.ref,
+            status=EdgeStatus.STATED,
+            evidence_span=reason.evidence_span,
+        )
+        for i, edge in enumerate(edges):
+            if (edge.from_ref, edge.relation, edge.to_ref) == (
+                "decision",
+                Relation.DEPENDS_ON,
+                assumption.ref,
+            ):
+                if edge.status != EdgeStatus.STATED:
+                    edges[i] = stated
+                break
+        else:
+            edges.append(stated)
+
+
 def ground_candidate(
     candidate: ExtractionCandidate,
     *,
@@ -215,6 +260,7 @@ def ground_candidate(
                 evidence_span=span,
             )
         )
+    _state_reason_dependencies(edges, reasons, assumptions)
 
     return DecisionProposal(
         proposal_id=proposal_id,

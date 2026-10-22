@@ -14,7 +14,8 @@ Continuum gives AI assistants decision memory: it stores the reasons and assumpt
 a commitment, detects when new information changes those assumptions, and helps people
 revisit plans safely — never silently, always with the receipt. Built as a provenance-aware
 temporal dependency engine with real Streamable HTTP MCP tools, an Alexa+-style interactive
-simulation, and (pending working AWS credentials) Bedrock-powered extraction.
+simulation, and live Amazon Bedrock extraction (Claude Sonnet 4.6) grounded in the user's
+own words.
 
 ## Long description — outline
 
@@ -37,8 +38,9 @@ simulation, and (pending working AWS credentials) Bedrock-powered extraction.
    the review. Versioned revisions with optimistic locking. Owner-scoped everywhere;
    checked with two real accounts attempting each other's data (`SECURITY.md`). Bedrock
    extraction uses the Converse API with one forced tool, and quotes and dates are grounded
-   in code against the user's own words; it is built and tested against botocore's service
-   model, but not yet called live.
+   in code against the user's own words. Live on Claude Sonnet 4.6: 15/15 valid drafts on the
+   first attempt, 95/95 quotes exact, p50 3.8 s; a draft from the live model, confirmed, then
+   changed, opens the review (`docs/PERFORMANCE.md`).
 5. **Privacy and limitations.** Nothing saved without explicit confirmation. Synthetic demo
    data only. Calendar changes are synthetic events (source `mock_calendar`), sent from Demo
    Controls or the `record_change` tool; there is no real calendar connector. No native Alexa+
@@ -54,8 +56,8 @@ simulation, and (pending working AWS credentials) Bedrock-powered extraction.
    demo script. Dhyey: `services/engine`, MCP server, DB, Bedrock adapter, deployment,
    security hardening, the other 20 eval cases and the CI evaluation job, Demo Controls and
    the browser integration tests. Both: joint review of the other's area before merge.
-8. **What's next.** Public HTTPS for the MCP endpoint; a live Bedrock-backed extraction call
-   once AWS credentials work; a real usability study beyond the two of us; Archive/Delete in
+8. **What's next.** Public HTTPS for the MCP endpoint; a larger live extraction benchmark
+   than the 15 calls measured so far; a real usability study beyond the two of us; Archive/Delete in
    the frontend (the engine already supports both).
 
 ## Mandatory checklist (master spec §17.4) — current status, not aspirational
@@ -64,7 +66,8 @@ simulation, and (pending working AWS credentials) Bedrock-powered extraction.
       internship — **not done**; organizers haven't been asked yet (`docs/RELEASE.md`)
 - [ ] Both joined the hackathon and agreed to the rules — not independently confirmed here
 - [x] Alexa+ is the primary track; AWS Builder only if Bedrock is actually called live —
-      **not entered yet**, since the live Bedrock call is still blocked on credentials
+      Bedrock **is** called live since 2026-10-21 (`docs/RELEASE.md`), so AWS Builder can be
+      entered
 - [x] Repository has complete source, install/run/seed/test docs (root `README.md`), a
       license (`LICENSE`, MIT), dependency attribution via lockfiles
 - [ ] Repository access (public, or private with the exact required reviewers) — not
@@ -79,8 +82,10 @@ simulation, and (pending working AWS credentials) Bedrock-powered extraction.
 - [x] Project description names the actual track technologies and what works now (this doc,
       §4 above)
 - [x] Product feedback covers every Amazon/MCP/AWS tool actually used — `docs/
-      PRODUCT_FEEDBACK.md`; Bedrock itself still pending a working live call
-- [ ] AWS Builder fields (which services, why) — not applicable until Bedrock runs live
+      PRODUCT_FEEDBACK.md`, including the live Bedrock results
+- [ ] AWS Builder fields (which services, why): Amazon Bedrock (Converse API, forced tool
+      use, Claude Sonnet 4.6 through a US inference profile) drafts decisions; IAM
+      least-privilege user. Still to write in the form
 - [x] Friction log, accurate not invented — `docs/FRICTION_LOG.md`
 - [x] No third-party trademarks, no sensitive data — Amazon/Alexa named only descriptively,
       never as if officially affiliated; all demo data synthetic
@@ -88,6 +93,7 @@ simulation, and (pending working AWS credentials) Bedrock-powered extraction.
 
 ## Honest gaps if submitted today
 
-Public HTTPS for the MCP endpoint, a live Bedrock call, the demo video, and written
-eligibility confirmation are the four items standing between this draft and an actual
-submission. All four are named as open in `docs/RELEASE.md`; none are hidden here.
+Public HTTPS for the MCP endpoint, the demo video, and written eligibility confirmation
+are the three items standing between this draft and an actual submission. All three are
+named as open in `docs/RELEASE.md`; none are hidden here. Live Bedrock is done
+(2026-10-21).

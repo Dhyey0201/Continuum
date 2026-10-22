@@ -39,11 +39,29 @@ client's render time comes on top of it and is not measured here.
 The single slow `mcp_read_call` (306 ms) was a one-off. p95 stayed at 14.9 ms, and the
 cause was not investigated.
 
+## Live Bedrock extraction (2026-10-21)
+
+`make bedrock-smoke BEDROCK_RUNS=3`: five synthetic sentences, three runs each, one
+Converse call per draft with the forced tool. Two sentences are the demo ones; three are
+sentences the demo script doesn't know. Model `us.anthropic.claude-sonnet-4-6` (US
+cross-region inference profile) called from `us-east-2`, from the same Apple M1 machine.
+Log: [`release/bedrock-smoke.jsonl`](release/bedrock-smoke.jsonl).
+
+| Measure | Result |
+|---|---|
+| Calls that returned a valid draft | 15 / 15, all on the first attempt (no repair retry) |
+| Quotes in the drafts that are exact spans of the input | 95 / 95; grounding dropped nothing and never lowered confidence for an invented quote |
+| Latency p50 / p95 / max | 3,824 / 4,431 / 4,856 ms (min 3,085) |
+| Tokens per call | 2,369 input on average (mostly the tool schema and rules); 420–594 output |
+| Model's own confidence | `high` 12, `medium` 3 (the "team dinner" sentence, which has no date for the dinner itself) |
+
+Bedrock dominates `extract`: the scripted extraction above takes 2.8 ms at p50. Through
+the engine (`make bedrock-journey`) and over MCP (`propose_decision` in
+[`release/mcp-smoke-bedrock.jsonl`](release/mcp-smoke-bedrock.jsonl)), a draft took
+4.2–4.4 s.
+
 ## Not measured
 
-- **Bedrock extraction latency.** Live Bedrock calls are still blocked on AWS credentials.
-  When they work, `make bedrock-smoke` records the latency and token counts of one call in
-  `extraction_run`. Expect it to dominate `extract`.
 - **Concurrent load and throughput.** The concurrency tests in
   `tests/integration/test_graph_persistence.py` and `test_failures_postgres.py` check
   correctness under races, not speed.

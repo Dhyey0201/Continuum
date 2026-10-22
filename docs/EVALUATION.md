@@ -164,7 +164,10 @@ per the master spec's instruction to report actual outcomes, not invented ones.
 
 ## Still open
 
-- Ancy's sign-off on cases `c09`–`d05`.
-- Extraction-quality metrics (`Extraction evidence precision`, §10.4) need a live Bedrock
-  call to measure honestly for arbitrary text; blocked on the same AWS credentials issue as
-  `bedrock-smoke`.
+- Nothing for the labels: Ancy signed off on cases `c09`–`d05` on 2026-10-19 (`RELEASE.md`).
+- Extraction quality is measured separately, on live Bedrock (2026-10-21): 15/15 valid
+  drafts and evidence precision 1.00 (95/95 quotes are exact spans of the input), over five
+  synthetic sentences, three of them unknown to the demo script
+  ([`PERFORMANCE.md`](PERFORMANCE.md#live-bedrock-extraction-2026-10-21)). That is a small
+  sample. These 40 cases still confirm hand-built drafts, so the detection results above
+  don't depend on the model.

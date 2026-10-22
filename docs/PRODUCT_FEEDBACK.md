@@ -162,35 +162,54 @@ other than its own.
 
 ## Amazon Bedrock (Converse API through `boto3` 1.43.112)
 
-Not called live yet: we don't have working AWS credentials and model access. Everything
-below is from building and testing the adapter against botocore's own service model, not
-from a live model, and we don't claim a live result.
+Called live since 2026-10-21: `us.anthropic.claude-sonnet-4-6` from `us-east-2` on a new
+account. The adapter was first built and tested against botocore's service model, before
+any credentials existed.
 
 **Goal:** draft a decision proposal from the user's words with one Converse call that must
 answer through a single forced tool (`toolChoice`) whose input schema mirrors the proposal.
 Code then checks every quote and date against the user's text before anything is shown.
 
-**Worked well:** botocore's `Stubber` validates each request against the real Bedrock
-Runtime service model, so a mistake in the `toolConfig` shape fails a unit test with no
-credentials and no cost. `usage` and `stopReason` in the response give token counts and a
+**Onboarding:** from a new AWS account to the first valid draft took MFA, a budget alert,
+a least-privilege IAM user, the one-time Anthropic use-case form, and a CLI profile, all
+in one sitting. The adapter needed no code changes: the request shape tested against the stubbed
+service model was accepted by the real service on the first call.
+
+**Worked well:** forced tool use is reliable. 15 of 15 live drafts were valid on the first
+attempt, and all 95 quotes were exact spans of the input, so grounding dropped nothing.
+p50 latency was 3.8 s, with about 2.4k input and 0.5k output tokens per draft. botocore's
+`Stubber` validates each request against the real Bedrock Runtime service model, so a
+mistake in the `toolConfig` shape fails a unit test with no credentials and no cost. `usage` and `stopReason` in the response give token counts and a
 clear "answered in text instead of the tool" signal. The adapter handles throttling, access
 denied and timeouts as one safe "unavailable" error.
 
 **Friction:** the docs don't say clearly which JSON Schema features `toolSpec.inputSchema`
 accepts across models. To be safe, we inline Pydantic's `$defs`/`$ref` output into one
 self-contained schema before sending it (checked by `test_tool_schema_is_self_contained`).
-Severity 2. Model access is also per region and per model, and requested separately in the
-console, which is the step we are still blocked on.
+Severity 2. Three more from the live setup:
+- A new account on the free plan is limited to one region (ours is `us-east-2`), and the
+  Bedrock console just says other regions are "unavailable". The US cross-region inference
+  profile still worked from there. Severity 2.
+- `list-inference-profiles` showed the newest Claude profiles as `ACTIVE`, but calling them
+  returned `AccessDeniedException: … not available for this account`. We found a working
+  model by trying each one. Severity 2.
+- The model sometimes returns a link the user clearly stated ("since my presentation is
+  Friday") without quoting it. Our grounding then kept it as only "suggested", so the demo's
+  change raised nothing. That is our policy's strictness meeting normal model variation,
+  not a Bedrock defect; the fix is in our grounding code (see the friction log).
 
-**Workaround:** inline `$ref`s in code; keep a deterministic demo mode, clearly labelled
-`deterministic_demo`, so the product works without Bedrock.
+**Workaround:** inline `$ref`s in code; use `us-east-2` with a US inference profile; probe
+models with a one-token `converse` call; in grounding, treat an assumption quoted inside a
+stated reason as a stated dependency. A deterministic demo mode, labelled
+`deterministic_demo`, still lets the product run without Bedrock.
 
 **Requested fix:** one page listing which JSON Schema features `toolSpec.inputSchema`
 supports per model (`$ref`, `anyOf`, `maxItems`), and an error that names an unsupported
-one.
+one. In the profile listing, mark which profiles this account may actually invoke.
 
-**Would use again?** Yes, based on the adapter work. We'll update this entry with measured
-latency and token counts after the first live call (`make bedrock-smoke`).
+**Would use again?** Yes. Once a callable model was found, every live call worked, and
+the stub-tested adapter needed no changes.
 
 **Evidence:** `services/engine/app/services/bedrock.py`,
-`services/engine/tests/unit/test_bedrock_adapter.py`; PR #5.
+`services/engine/tests/unit/test_bedrock_adapter.py`, `docs/release/bedrock-smoke.jsonl`,
+`docs/release/bedrock-journey.jsonl`; PR #5.
