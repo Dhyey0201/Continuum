@@ -3,7 +3,7 @@ VENV := $(ENGINE)/.venv
 PY := $(VENV)/bin/python
 SCENARIO ?= family-trip
 
-.PHONY: help up down logs install dev migrate test lint format contracts bedrock-smoke bedrock-journey mcp-smoke deploy-smoke benchmark seed evaluate web-integration
+.PHONY: help up down logs install dev migrate test lint format contracts bedrock-smoke bedrock-journey mcp-smoke deploy-smoke deploy-ec2 benchmark seed evaluate web-integration
 
 help:
 	@echo "up       Start db + engine with Docker Compose"
@@ -20,6 +20,7 @@ help:
 	@echo "bedrock-journey Live Bedrock drafts through a running engine, then a change that must open a review"
 	@echo "mcp-smoke Check a running MCP endpoint (MCP_URL=..., WRITE=1 runs the demo journey)"
 	@echo "deploy-smoke Build the image and check a fresh Compose deployment, then remove it"
+	@echo "deploy-ec2 Deploy the committed code to the EC2 host with HTTPS (EC2_IP=..., EC2_KEY=~/.ssh/continuum-ec2.pem)"
 	@echo "benchmark Latency p50/p95 against a running demo engine (ENGINE_URL=..., RUNS=50)"
 	@echo "seed     Reset demo data to a scenario (SCENARIO=family-trip|study-deadline|negative-unrelated-event|empty)"
 	@echo "web-integration Browser tests of the web app against a running demo engine (DEMO_API_TOKEN, DEMO_RESET_KEY)"
@@ -70,6 +71,9 @@ bedrock-journey:
 MCP_URL ?= http://localhost:8000/mcp
 mcp-smoke:
 	$(PY) scripts/mcp_smoke.py --url $(MCP_URL) $(if $(WRITE),--write)
+
+deploy-ec2:
+	scripts/deploy_ec2.sh $(EC2_IP) $(EC2_KEY)
 
 deploy-smoke:
 	PYTHON=$(PY) scripts/deploy_smoke.sh

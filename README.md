@@ -6,7 +6,8 @@ earlier assumption, and lets the user safely revisit the affected plan.
 
 > Status: release candidate. Decision capture, change events, review alerts, versioned revisions, the MCP server, a
 > container deployment, the 40-case labeled evaluation and live Amazon Bedrock extraction work, and all but the live
-> Bedrock calls are checked in CI. Public HTTPS hosting is not done yet (see [`docs/RELEASE.md`](docs/RELEASE.md)). The web client is an **Alexa+-style simulation**, not a deployed
+> Bedrock calls are checked in CI. The MCP server is public at `https://16-59-171-41.sslip.io/mcp` (bearer token required;
+> see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#the-public-deployment-aws-ec2)). The web client is an **Alexa+-style simulation**, not a deployed
 > Alexa+ skill or device integration.
 
 ## Using the app

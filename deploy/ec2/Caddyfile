@@ -1,0 +1,7 @@
+# Automatic HTTPS (Let's Encrypt) for PUBLIC_HOST; HTTP redirects to HTTPS.
+{$PUBLIC_HOST} {
+	reverse_proxy engine:8000 {
+		# Stream MCP responses (Server-Sent Events) as they are written.
+		flush_interval -1
+	}
+}

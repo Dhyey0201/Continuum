@@ -22,10 +22,11 @@ Continuum is a hackathon prototype that stores **synthetic demo data only**.
 | Oversized requests | `MAX_REQUEST_BYTES` (64 KiB) on every route including `/mcp`, checked before routing; chunked bodies are counted | `test_oversized_*` |
 | Runaway Bedrock cost | Per-owner draft rate limit shared by REST and MCP (`429`, `Retry-After`), concurrency cap, input and output token caps, timeouts | `test_extraction_is_rate_limited_per_account`, `test_drafting_is_rate_limited`, `test_concurrency_cap_refuses_instead_of_queueing` |
 | Weak production configuration | `APP_ENV=production` refuses demo mode, the placeholder or short (under 32 characters) token, and wildcard origins or hosts | `tests/unit/test_config.py` |
+| Public host exposure | Only 80 and 443 are open (80 redirects to HTTPS); SSH only from the owner's IP; the engine and database ports are not published; Let's Encrypt TLS through Caddy; `APP_ENV=production`; Bedrock through an invoke-only instance role with IMDSv2 required, so no AWS keys on the host; encrypted disk; secrets generated on the host, outside the checkout | the public checks in `docs/RELEASE.md`: `401` without the token, `404` for `/docs` and demo reset, HSTS and headers present; `scripts/deploy_ec2.sh` ships `git archive HEAD` only |
 | Browser-side exposure | `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`, and HSTS in production; the token is only held server-side by the web proxy | `test_every_response_carries_security_headers`, `test_production_adds_hsts` |
 | Data retention | Owner delete removes the decision, its nodes, alerts, revisions and quotes nothing else cites | `test_delete_removes_the_decision_and_its_quotes` |
 
-Known limits: one shared demo token rather than per-user OAuth, and in-process rate limits
+Known limits: one shared token rather than per-user OAuth, also on the public endpoint, and in-process rate limits
 and MCP sessions, which means one engine instance (see `docs/DEPLOYMENT.md`).
 
 To report a vulnerability, open a private GitHub security advisory on this repository rather than a

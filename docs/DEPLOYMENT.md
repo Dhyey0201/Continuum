@@ -53,10 +53,43 @@ The engine speaks plain HTTP and expects TLS in front of it:
 - **Host with a proxy:** terminate TLS at the proxy, forward to port 8000, set
   `FORWARDED_ALLOW_IPS` to the proxy and `MCP_ALLOWED_HOSTS` to the public name.
 
+### The public deployment (AWS EC2)
+
+Live since 2026-10-21 at `https://16-59-171-41.sslip.io/mcp` (REST under `/api/v1`). The bearer
+token is shared with judges privately; it is not in this repository.
+
+| | |
+|---|---|
+| Host | one EC2 `t4g.small` (arm64, Amazon Linux 2023) in `us-east-2`, 20 GiB encrypted gp3 |
+| Stack | `docker-compose.yml` plus [`deploy/ec2/compose.prod.yml`](../deploy/ec2/compose.prod.yml): PostgreSQL 16, the engine, and Caddy 2.8 |
+| TLS | Caddy with Let's Encrypt for `<ip-with-dashes>.sslip.io` (that name resolves to the IP, so no domain is needed); HTTP redirects to HTTPS |
+| Network | an Elastic IP; the security group opens 80 and 443 to everyone and 22 to the owner's IP only; the engine and database ports are not published |
+| Settings | `APP_ENV=production` (no demo mode, no `/docs`, HSTS), a generated 43-character token, `MCP_ALLOWED_HOSTS` set to the public name |
+| Bedrock | through the instance role `continuum-ec2-bedrock` (invoke-only policy above), with IMDSv2 required; no AWS keys on the host |
+| Restarts | Docker starts on boot and every service is `restart: unless-stopped`; after a reboot the endpoint was ready again in 26 s, with its data |
+
+Deploy or redeploy the committed code (it ships `git archive HEAD`, never local files):
+
+```bash
+make deploy-ec2 EC2_IP=16.59.171.41      # scripts/deploy_ec2.sh
+```
+
+The first deploy generates the database password and the API token on the host, in
+`~/continuum-secrets` (mode 600), and later deploys keep them. The token is copied to
+`~/.continuum/ec2-token` locally for the checks below and is never printed.
+
+To create the host from scratch, the operator's IAM user needs EC2 actions limited to the
+region, plus `iam:PassRole` on `continuum-ec2-bedrock` only. Launch Amazon Linux 2023 with
+`HttpTokens=required` and `HttpPutResponseHopLimit=2` (so the container can reach the role's
+credentials), install Docker, the Compose plugin and Buildx, then run `make deploy-ec2`.
+
+It costs roughly $0.40 a day (instance, volume and public IP). To remove it, terminate the
+instance, then release the Elastic IP and delete the `continuum-mcp` security group.
+
 Then check the public URL with an independent client:
 
 ```bash
-make mcp-smoke MCP_URL=https://<host>/mcp
+DEMO_API_TOKEN=$(cat ~/.continuum/ec2-token) make mcp-smoke MCP_URL=https://<host>/mcp WRITE=1
 npx -y @modelcontextprotocol/inspector@2.9.0 --cli https://<host>/mcp \
   --transport http --header "Authorization: Bearer $DEMO_API_TOKEN" --method tools/list
 ```

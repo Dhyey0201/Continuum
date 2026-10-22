@@ -85,8 +85,10 @@ Measured, not assumed:
 | Release-candidate re-run (2026-10-18): `make mcp-smoke WRITE=1`, then Inspector `tools/list`, `tools/call list_pending_reviews` and a wrong token | Python SDK, MCP Inspector CLI 2.9.0 | all succeeded; the wrong token got `401`; sanitized output in `docs/release/` |
 | Inspector `tools/list --strict` schema check | MCP Inspector CLI 2.9.0 | 0 errors, 2 warnings: `explain_decision`'s output `DiffEntry.old`/`new` accept any value, as the contract defines them |
 | Live Bedrock `propose_decision` (2026-10-21): `make mcp-smoke WRITE=1` with `BEDROCK_ENABLED=true` | Python SDK | all succeeded; the draft came from `us.anthropic.claude-sonnet-4-6` in 4.3 s; [`release/mcp-smoke-bedrock.jsonl`](release/mcp-smoke-bedrock.jsonl) |
+| Public HTTPS (2026-10-21): `https://16-59-171-41.sslip.io/mcp` on EC2 behind Caddy, `APP_ENV=production`; `make mcp-smoke WRITE=1`, then Inspector `tools/list`, `tools/call list_pending_reviews` and a wrong token | Python SDK (both protocol versions), MCP Inspector CLI 2.9.0 | all succeeded, `propose_decision` drafted by live Bedrock through the instance role; the wrong token got `401`; [`release/public-mcp-smoke.jsonl`](release/public-mcp-smoke.jsonl), [`release/public-inspector.json`](release/public-inspector.json) |
 
-Not yet verified: the endpoint over public HTTPS.
+The public endpoint is `https://16-59-171-41.sslip.io/mcp`; how it is hosted is in
+[`DEPLOYMENT.md`](DEPLOYMENT.md#the-public-deployment-aws-ec2).
 
 ## Run it yourself
 
