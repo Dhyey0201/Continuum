@@ -65,4 +65,7 @@ the engine (`make bedrock-journey`) and over MCP (`propose_decision` in
 - **Concurrent load and throughput.** The concurrency tests in
   `tests/integration/test_graph_persistence.py` and `test_failures_postgres.py` check
   correctness under races, not speed.
-- **Network distance to a public host.** These figures are loopback only.
+- **Network distance to a public host.** These figures are loopback only. Over the
+  internet to the public EC2 endpoint in `us-east-2`, one MCP smoke run (2026-10-21) saw
+  79–95 ms for `list_pending_reviews` and 83–185 ms for `record_change` (one call each, not a
+  benchmark); the benchmark itself needs demo mode, which production refuses.

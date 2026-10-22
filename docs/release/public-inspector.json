@@ -1,0 +1,102 @@
+{
+  "client": "@modelcontextprotocol/inspector 2.9.0 --cli, --transport http (TypeScript SDK; independent of this codebase)",
+  "server": "https://16-59-171-41.sslip.io/mcp, EC2 t4g.small in us-east-2 behind Caddy (Let's Encrypt), APP_ENV=production, 2026-10-21",
+  "note": "Summarized from the raw CLI output: tool schemas are left out. The bearer token was passed with --header and appears nowhere here.",
+  "tools_list": {
+    "exit_code": 0,
+    "count": 8,
+    "tools": [
+      {
+        "name": "continuum.propose_decision",
+        "title": "Propose a decision",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": true
+        }
+      },
+      {
+        "name": "continuum.confirm_decision",
+        "title": "Confirm a proposed decision",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "continuum.record_change",
+        "title": "Record a change",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "continuum.get_impacted_decisions",
+        "title": "Get an event's impact",
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "continuum.explain_decision",
+        "title": "Explain a decision",
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "continuum.revise_decision",
+        "title": "Revise a decision",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "continuum.list_pending_reviews",
+        "title": "List pending reviews",
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "continuum.dismiss_review",
+        "title": "Dismiss a review",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      }
+    ],
+    "schema_portability": "Schema portability: 0 errors, 2 warnings across 1 tool. Re-run with --strict for details."
+  },
+  "tools_call_list_pending_reviews": {
+    "exit_code": 0,
+    "isError": false,
+    "structuredContent": {
+      "items": []
+    }
+  },
+  "wrong_token": {
+    "exit_code": 3,
+    "flags": "--stored-auth-only",
+    "output": {
+      "error": {
+        "code": "auth_required",
+        "message": "Error POSTing to endpoint: {\"error\": {\"code\": \"unauthorized\", \"message\": \"Missing or invalid credentials.\", \"request_id\": \"\u2026\"}}"
+      }
+    }
+  }
+}

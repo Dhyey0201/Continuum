@@ -21,6 +21,7 @@ Each line was actually checked. Open items say what they are waiting for.
 | Ancy's review of Demo Controls (`/demo`) and `tests/integration` (2026-10-19) | Read `demo-controls.tsx`, both API routes, and the integration spec; ran `make web-integration` myself against the real engine | 4/4; consistent with my existing conventions (styling, `aria-live`, error handling) — no changes requested |
 | Dhyey's review of `DEVPOST_SUBMISSION.md` and `PRODUCT_FEEDBACK.md` (2026-10-19) | Checked every claim against the code, tests and this checklist | Corrected 3 claims: a "chaos" suite (it is failure-injection tests), a "mock calendar connector" (there are synthetic `mock_calendar` events and no connector), and a missing integration test and CI evaluation. Added the policy, graph limits and the Bedrock design to the description, and added product feedback for the MCP Python SDK, MCP Inspector and Bedrock (marked as not yet called live) |
 | Live Amazon Bedrock (2026-10-21) | `make bedrock-smoke BEDROCK_RUNS=3`, `make bedrock-journey` and `make mcp-smoke WRITE=1` with `BEDROCK_ENABLED=true`, model `us.anthropic.claude-sonnet-4-6` from `us-east-2` | 15/15 valid drafts on the first attempt, 95/95 quotes exact, p50 3.8 s, about 2.4k input and 0.5k output tokens per draft. Both journeys (the demo sentence and one the script doesn't know) open the review, and the MCP `propose_decision` draft came from the model. Found and fixed: the live model marked the demo's "since…" link as only suggested, so the change raised nothing. Logs: [`release/bedrock-smoke.jsonl`](release/bedrock-smoke.jsonl), [`release/bedrock-journey.jsonl`](release/bedrock-journey.jsonl), [`release/mcp-smoke-bedrock.jsonl`](release/mcp-smoke-bedrock.jsonl) |
+| Public HTTPS on AWS EC2 (2026-10-21) | `make deploy-ec2`, then from outside: `make mcp-smoke WRITE=1` and MCP Inspector against `https://16-59-171-41.sslip.io/mcp`, header and redirect checks, and a reboot | Let's Encrypt certificate; HTTP redirects to HTTPS; HSTS and the other headers present; `401` without the token; `/docs` and demo reset `404` in production; 8 tools on both protocol versions; `propose_decision` drafted by live Bedrock through the instance role; ready again 26 s after a reboot with data kept. Logs: [`release/public-mcp-smoke.jsonl`](release/public-mcp-smoke.jsonl), [`release/public-inspector.json`](release/public-inspector.json) |
 
 The proof logs have been checked for secrets. They contain no tokens or passwords, and
 only synthetic demo data.
@@ -29,7 +30,6 @@ only synthetic demo data.
 
 | Item | Owner | Waiting for |
 |---|---|---|
-| MCP endpoint on public HTTPS, then `make mcp-smoke` and Inspector against that URL | Dhyey | a go-ahead to expose it and a choice of host or tunnel ([`DEPLOYMENT.md`](DEPLOYMENT.md#public-https)) |
 | Demo video, under 3 minutes, public | Ancy | an actual recording session — `docs/DEMO_SCRIPT.md` is the rehearsed script, not the video |
 | Devpost text: the video link, the AWS Builder fields (Bedrock is now live), and a final rule check | Ancy, with Dhyey | the video |
 | Eligibility confirmed in writing for both teammates | both | the organizers |

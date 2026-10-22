@@ -56,7 +56,7 @@ own words.
    demo script. Dhyey: `services/engine`, MCP server, DB, Bedrock adapter, deployment,
    security hardening, the other 20 eval cases and the CI evaluation job, Demo Controls and
    the browser integration tests. Both: joint review of the other's area before merge.
-8. **What's next.** Public HTTPS for the MCP endpoint; a larger live extraction benchmark
+8. **What's next.** A larger live extraction benchmark
    than the 15 calls measured so far; a real usability study beyond the two of us; Archive/Delete in
    the frontend (the engine already supports both).
 
@@ -84,8 +84,9 @@ own words.
 - [x] Product feedback covers every Amazon/MCP/AWS tool actually used — `docs/
       PRODUCT_FEEDBACK.md`, including the live Bedrock results
 - [ ] AWS Builder fields (which services, why): Amazon Bedrock (Converse API, forced tool
-      use, Claude Sonnet 4.6 through a US inference profile) drafts decisions; IAM
-      least-privilege user. Still to write in the form
+      use, Claude Sonnet 4.6 through a US inference profile) drafts decisions; Amazon EC2
+      hosts the public MCP endpoint (Docker, Caddy TLS) and calls Bedrock through an IAM
+      instance role with an invoke-only policy. Still to write in the form
 - [x] Friction log, accurate not invented — `docs/FRICTION_LOG.md`
 - [x] No third-party trademarks, no sensitive data — Amazon/Alexa named only descriptively,
       never as if officially affiliated; all demo data synthetic
@@ -93,7 +94,6 @@ own words.
 
 ## Honest gaps if submitted today
 
-Public HTTPS for the MCP endpoint, the demo video, and written eligibility confirmation
-are the three items standing between this draft and an actual submission. All three are
-named as open in `docs/RELEASE.md`; none are hidden here. Live Bedrock is done
-(2026-10-21).
+The demo video and written eligibility confirmation are the two items standing between
+this draft and an actual submission. Both are named as open in `docs/RELEASE.md`; none are
+hidden here. Live Bedrock and the public HTTPS MCP endpoint are done (2026-10-21).

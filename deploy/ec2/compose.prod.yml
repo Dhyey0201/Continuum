@@ -1,0 +1,35 @@
+# Production overlay for one EC2 host: Caddy terminates TLS; only ports 80 and 443 are
+# published. Use with the base file:
+#   docker compose -f docker-compose.yml -f deploy/ec2/compose.prod.yml up -d --build
+# Secrets come from files outside the checkout (see scripts/deploy_ec2.sh), never from git.
+services:
+  db:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    ports: !reset []
+    restart: unless-stopped
+
+  engine:
+    ports: !reset []
+    environment:
+      # Only Caddy can reach the engine (its port is not published), so trust its headers.
+      FORWARDED_ALLOW_IPS: "*"
+
+  caddy:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?set PUBLIC_HOST}
+    volumes:
+      - ./deploy/ec2/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - engine
+
+volumes:
+  caddy_data:
+  caddy_config:
