@@ -84,10 +84,9 @@ Measured, not assumed:
 | A `record_change` whose alert insert fails | Python SDK over HTTP | `internal_error`, nothing saved, the retry succeeds |
 | Release-candidate re-run (2026-10-18): `make mcp-smoke WRITE=1`, then Inspector `tools/list`, `tools/call list_pending_reviews` and a wrong token | Python SDK, MCP Inspector CLI 2.9.0 | all succeeded; the wrong token got `401`; sanitized output in `docs/release/` |
 | Inspector `tools/list --strict` schema check | MCP Inspector CLI 2.9.0 | 0 errors, 2 warnings: `explain_decision`'s output `DiffEntry.old`/`new` accept any value, as the contract defines them |
+| Live Bedrock `propose_decision` (2026-10-21): `make mcp-smoke WRITE=1` with `BEDROCK_ENABLED=true` | Python SDK | all succeeded; the draft came from `us.anthropic.claude-sonnet-4-6` in 4.3 s; [`release/mcp-smoke-bedrock.jsonl`](release/mcp-smoke-bedrock.jsonl) |
 
-Not yet verified: the endpoint over public HTTPS, and a live Bedrock-backed
-`propose_decision` (the demo uses the labelled `deterministic_demo` extraction until AWS
-credentials are fixed).
+Not yet verified: the endpoint over public HTTPS.
 
 ## Run it yourself
 

@@ -5,8 +5,8 @@ commitments, assumptions, evidence and dependencies, notices when new informatio
 earlier assumption, and lets the user safely revisit the affected plan.
 
 > Status: release candidate. Decision capture, change events, review alerts, versioned revisions, the MCP server, a
-> container deployment and the 40-case labeled evaluation work, and all are checked in CI. Public HTTPS hosting and live
-> Bedrock are not done yet (see [`docs/RELEASE.md`](docs/RELEASE.md)). The web client is an **Alexa+-style simulation**, not a deployed
+> container deployment, the 40-case labeled evaluation and live Amazon Bedrock extraction work, and all but the live
+> Bedrock calls are checked in CI. Public HTTPS hosting is not done yet (see [`docs/RELEASE.md`](docs/RELEASE.md)). The web client is an **Alexa+-style simulation**, not a deployed
 > Alexa+ skill or device integration.
 
 ## Using the app
@@ -234,7 +234,9 @@ user confirms it separately.
 - **Grounding** happens in code, not in the model: every quote must be found in the user's text
   and becomes a character-offset evidence span; reasons without a real quote are dropped;
   dates are kept only if a quoted time mention resolves to that day. Anything removed is listed
-  in `warnings` and lowers `confidence`.
+  in `warnings` and lowers `confidence`. An assumption quoted inside the user's own reason
+  ("since my presentation is Friday") is a stated dependency of the decision, even if the
+  model marks that link as only suggested or leaves it out.
 - **Demo mode** (`DEMO_MODE=true` or `APP_ENV=test`): the scripted demo sentences return the
   fixture proposals, labelled `extraction.mode = "deterministic_demo"`. When Bedrock is enabled
   but unavailable, demo mode falls back to the script with a visible warning. Other text, or
@@ -247,8 +249,15 @@ AWS credentials in the standard chain (`AWS_PROFILE` locally, or `AWS_ACCESS_KEY
 `AWS_SECRET_ACCESS_KEY` in `.env` for Docker) with `bedrock:InvokeModel` on that model, then:
 
 ```bash
-make bedrock-smoke   # one live extraction of the synthetic demo sentence, sanitized trace
+make bedrock-smoke                 # one live extraction of the demo sentence, sanitized trace
+make bedrock-smoke BEDROCK_RUNS=3  # 5 synthetic sentences x 3 runs, with p50/p95 and token counts
+make bedrock-journey               # live drafts through a running engine, then a change that must open a review
 ```
+
+Verified on 2026-10-21 with `us.anthropic.claude-sonnet-4-6` from `us-east-2`: 15/15 valid
+drafts on the first attempt, 95/95 quotes exact, p50 3.8 s
+([`docs/PERFORMANCE.md`](docs/PERFORMANCE.md#live-bedrock-extraction-2026-10-21)). The
+least-privilege IAM policy is in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#bedrock-access).
 
 ## License
 

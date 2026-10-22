@@ -111,6 +111,48 @@ def test_self_loops_unknown_refs_and_duplicate_edges_are_ignored() -> None:
     assert proposal.edges[0].status == EdgeStatus.SUGGESTED
 
 
+REASON = {"text": "Presentation is Friday", "quote": "since my presentation is Friday"}
+PRESENTATION = {
+    "ref": "a1",
+    "claim": "Presentation is Friday",
+    "quote": "my presentation is Friday",
+}
+
+
+def test_an_assumption_quoted_in_a_stated_reason_is_a_stated_dependency() -> None:
+    # The shape a live model returned: the link only suggested, with no quote of its own.
+    proposal = _ground(
+        stated_reasons=[REASON],
+        assumptions=[PRESENTATION],
+        edges=[{"from_ref": "decision", "relation": "DEPENDS_ON", "to_ref": "a1"}],
+    )
+    [edge] = proposal.edges
+    assert (edge.from_ref, edge.to_ref, edge.status) == ("decision", "a1", EdgeStatus.STATED)
+    assert edge.evidence_span.text == "since my presentation is Friday"
+
+
+def test_the_stated_dependency_is_added_when_the_model_leaves_it_out() -> None:
+    proposal = _ground(stated_reasons=[REASON], assumptions=[PRESENTATION])
+    assert [(e.from_ref, e.relation, e.to_ref, e.status) for e in proposal.edges] == [
+        ("decision", "DEPENDS_ON", "a1", EdgeStatus.STATED)
+    ]
+
+
+def test_assumptions_outside_any_reason_stay_suggested() -> None:
+    proposal = _ground(
+        stated_reasons=[REASON],
+        assumptions=[
+            {"ref": "a1", "claim": "Parents are home Saturday"},
+            {"ref": "a2", "claim": "Train runs Friday", "quote": "book a train Friday evening"},
+        ],
+        edges=[
+            {"from_ref": "decision", "relation": "DEPENDS_ON", "to_ref": "a1"},
+            {"from_ref": "decision", "relation": "DEPENDS_ON", "to_ref": "a2"},
+        ],
+    )
+    assert [e.status for e in proposal.edges] == [EdgeStatus.SUGGESTED, EdgeStatus.SUGGESTED]
+
+
 def test_dates_must_come_from_a_mentioned_day() -> None:
     proposal = _ground(
         decision={"title": "Visit parents", "effective_date": "2026-10-18"},

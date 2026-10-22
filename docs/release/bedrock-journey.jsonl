@@ -1,0 +1,5 @@
+{"step": "extract", "case": "family-trip", "mode": "bedrock", "model": "us.anthropic.claude-sonnet-4-6", "ms": 4379, "assumptions": 2, "stated_links": 1, "confidence": "high"}
+{"step": "review", "case": "family-trip", "moved": "2026-10-23 -> 2026-10-24", "certainty": "verified_change", "open_alerts": 1, "decision_status": "needs_review"}
+{"step": "extract", "case": "airport-pickup", "mode": "bedrock", "model": "us.anthropic.claude-sonnet-4-6", "ms": 4178, "assumptions": 1, "stated_links": 1, "confidence": "high"}
+{"step": "review", "case": "airport-pickup", "moved": "2026-10-22 -> 2026-10-23", "certainty": "verified_change", "open_alerts": 1, "decision_status": "needs_review"}
+{"step": "result", "ok": true}

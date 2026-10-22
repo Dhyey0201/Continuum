@@ -26,7 +26,7 @@ Copy `.env.example` and set at least:
 | `DATABASE_URL` | the managed or compose Postgres |
 | `MCP_ALLOWED_HOSTS` | the public hostname, e.g. `continuum.example.com` (DNS-rebinding protection rejects other `Host` headers) |
 | `API_ALLOWED_ORIGINS` | the web client's origin |
-| `BEDROCK_ENABLED`, `BEDROCK_MODEL_ID`, `AWS_REGION` | only when Bedrock access is confirmed |
+| `BEDROCK_ENABLED`, `BEDROCK_MODEL_ID`, `AWS_REGION` | only when Bedrock access is confirmed ([Bedrock access](#bedrock-access)) |
 
 `MAX_REQUEST_BYTES` (default 64 KiB) and `EXTRACT_RATE_PER_MINUTE` (default 20 drafts per
 owner, REST and MCP combined) bound request size and Bedrock spend.
@@ -68,6 +68,48 @@ npx -y @modelcontextprotocol/inspector@2.9.0 --cli https://<host>/mcp \
   rate-limit store.
 - Synthetic demo data only; one demo account behind a shared bearer token. Per-user OAuth
   is future work (see `docs/MCP_COMPATIBILITY.md`).
+
+### Bedrock access
+
+The engine needs only to call the model. Give its IAM user or role this policy, and nothing
+else:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:InvokeModel",
+        "bedrock:ListFoundationModels",
+        "bedrock:ListInferenceProfiles",
+        "bedrock:GetFoundationModelAvailability",
+        "aws-marketplace:ViewSubscriptions",
+        "aws-marketplace:Subscribe"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+The list actions let `aws bedrock list-inference-profiles` show which model IDs exist; the
+marketplace actions let Bedrock enable a third-party model on its first call. Anthropic
+models also need the one-time use-case form in the Bedrock console.
+
+Check that a model is actually callable, not only listed (a new account can see profiles it
+is denied):
+
+```bash
+aws bedrock-runtime converse --region us-east-2 --model-id us.anthropic.claude-sonnet-4-6 \
+  --messages '[{"role":"user","content":[{"text":"Reply with ok"}]}]' \
+  --inference-config '{"maxTokens":10}'
+```
+
+Locally, put the keys in a named profile (`aws configure --profile continuum`) and run the
+engine with `AWS_PROFILE=continuum`. In a container, pass `AWS_ACCESS_KEY_ID` and
+`AWS_SECRET_ACCESS_KEY` through `.env`. Never commit either.
 
 ## Verify a build
 
