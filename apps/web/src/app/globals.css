@@ -1,26 +1,19 @@
 @import "tailwindcss";
 
+/*
+ * The whole app is designed and tested as one light theme only (no `dark:` variants
+ * anywhere in src/). `color-scheme: light` stops the browser from applying its own
+ * prefers-color-scheme-dark defaults to native form controls/scrollbars on top of it.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
