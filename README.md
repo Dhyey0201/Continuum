@@ -218,7 +218,6 @@ make evaluate       # the 40 labeled cases against a running demo engine
   measured results. It runs in CI against two real accounts.
 - [`docs/RELEASE.md`](docs/RELEASE.md): release-candidate checklist; what is verified, and
   what is still open.
-
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md): image behaviour, production settings, public
   HTTPS, the one-instance constraint, rollback and token rotation.
 - [`SECURITY.md`](SECURITY.md): each threat, its control, and the test that checks it.
